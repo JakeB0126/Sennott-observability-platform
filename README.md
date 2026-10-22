@@ -1,23 +1,13 @@
 # Sennott observability platform
 
-A planned dashboard for nontechnical building managers and operators at Sennott: review environmental observations, understand the evidence, and decide what to verify next.
+A planned dashboard for nontechnical Sennott building managers: review current environmental issues, inspect historical patterns, and decide what to verify next.
 
-**Status:** documentation only. No application, live monitoring, or Figma mockups exist in this repository yet. Data is historical/batch; future screens must show the actual data-through timestamp.
+**Direction:** live API data for Priorities; historical data for Explore. The pipeline owns cleaning and processing. This repository currently contains documentation only; a deployed live endpoint has not been verified.
 
-## Start here
+- [Project context](docs/project-context.md): canonical app brief, data boundary, inspected visualizer, and open decisions.
+- [Figma playbook](design/Figma.md): the future design workflow.
+- [Agent instructions](AGENTS.md): scope and completion expectations.
 
-- [Product brief](docs/product-brief.md): audience, investigation flow, and open decisions.
-- [Data and evidence](docs/data-and-evidence.md): canonical sources, version reconciliation, and interpretation limits.
-- [Figma playbook](design/Figma.md): the future design milestone and validation checklist.
-- [Agent instructions](AGENTS.md): scope, reading order, and completion expectations.
+[building-observability-data](https://github.com/JakeB0126/building-observability-data) remains the reference for historical data, reports, analyses and past decisions. This repo governs the new app's content and behavior; Figma will govern reviewed visual design, with no automatic sync implied.
 
-The [building-observability-data repository](https://github.com/JakeB0126/building-observability-data) remains canonical for sensor exports and analysis. This repository governs product content, behavior, evidence requirements, and future implementation. Figma will govern reviewed visual design; file links are pending and no automatic sync is implied.
-
-## Next steps
-
-1. Recover and verify the latest visualizer and its source/version before integration.
-2. Agree on operator decisions and evidence rules identified in the briefs.
-3. Create and review three connected editable Figma screens plus a small shared component set.
-4. Select implementation architecture after that review; React is not assumed.
-
-Keep additional documentation proportional to the work: add a decision log when decisions are made, a verified data contract after source reconciliation, issue-rule definitions after operator agreement, and a test/acceptance checklist before implementation. No license has been selected.
+Next: review draft issue rules with the mentor, confirm the API contract, reconcile the supplied visualizer with its generating source, then review three connected editable Figma screens before implementation. Architecture and license remain undecided.

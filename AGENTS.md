@@ -1,26 +1,26 @@
 # Agent instructions
 
-## Scope and reading order
+## Read first
 
-This is a documentation-first building-manager dashboard project. Read [README.md](README.md), [the product brief](docs/product-brief.md), [data and evidence](docs/data-and-evidence.md), then [the Figma playbook](design/Figma.md) before design or implementation work. Keep this file a short instruction index; put detailed guidance in those documents.
+Read [README.md](README.md), [project context](docs/project-context.md), then [design/Figma.md](design/Figma.md). Keep product/data context in the canonical context document and this file a concise instruction index.
 
 ## Boundaries
 
-- Preserve the canonical data repository. Do not copy raw sensor exports here, change mappings, resample data, or alter source analyses as a dashboard task.
-- Recover and verify the newest visualizer before integration. The reported main baseline is Python-generated offline HTML/CSS/SVG/JavaScript, not React. Do not rewrite validated calculations or choose React merely to make mockups.
-- Show historical/batch status and verified data-through times. Unknown coverage is not normal; a missing export does not prove a sensor is offline.
-- Keep priority, review status, mapping confidence, and coverage distinct. Do not infer HVAC faults, health/compliance, occupancy, or energy savings from temperature/humidity alone.
-- Treat proposed bands, target ranges, durations, recurrence, schedules, and ownership as unresolved until approved and recorded.
-- Use verified historical examples or prominently labeled fictional fixtures. Never invent source evidence, Figma URLs, operational thresholds, installed capabilities, or review decisions.
-- Follow the available Figma design/component skills when Figma work is requested. Verify the target file and actual connector capabilities before writes. Repository guidance does not automatically synchronize with Figma.
-- Current setup is documentation only. Application implementation, Figma creation, deployment, software installation, credential/access changes, and license selection require their own task scope.
+- Follow the confirmed direction: live API for Priorities, historical data for Explore. This is intended architecture, not proof of a deployed endpoint.
+- The pipeline owns cleaning/processing; the UI presents its outputs and handles API state correctly. Do not duplicate cleaning, change mappings, resample raw data, or rewrite validated calculations as a presentation task.
+- Use the data repository for historical reports and decisions. Do not copy sensor exports or the visualizer's embedded sensor payload into this repo.
+- The supplied eight-view HTML is an inspected reference. Reconcile its generator/source version before integration. Do not assume React or select it merely for mockups.
+- Keep API-reported online/offline state, freshness, coverage, mapping confidence, priority and review status distinct. Missing readings are not normal and do not alone prove a sensor offline.
+- The linked issue-rule document is a draft for mentor review, not an approved operational or compliance specification. Keep numeric proposals in that document. Do not invent endpoints, credentials, schema details, numeric trigger rules, or approval decisions.
+- Do not infer HVAC faults, health/compliance, occupancy or energy savings from temperature/humidity alone. Cite actual evidence; label fictional fixtures prominently.
+- Follow available Figma design/component skills when that work is requested; verify the target file and capabilities before writes. No Figma creation or application implementation is included in this documentation task.
 
 ## Verification and completion
 
-No application build or test commands exist yet; do not invent npm scripts. For documentation changes, check relative links, consistency across briefs, source attribution, unresolved-decision labels, and absence of raw data or secrets. For future designs, use the validation checklist in design/Figma.md.
+No application build/test commands exist yet. For doc edits, check relative links, consistency, draft labels, source attribution, and absence of raw data/secrets. Iterate on accessibility, missing-data behavior and design validation as work develops; see design/Figma.md. Do not invent npm scripts or an upfront acceptance gate.
 
-Report changed files, verification performed, remaining decisions/blockers, and the commit or actual design URLs when available. Distinguish an attempted action from a verified result.
+Report changed files, checks performed, unresolved decisions/blockers, and verified commit/design URLs. Distinguish intended, attempted and verified behavior.
 
-## Guidance references
+## References
 
-[AGENTS.md](https://agents.md/) distinguishes agent instructions from a human README. [Codex instruction discovery](https://developers.openai.com/codex/guides/agents-md/) explains instruction scope. design/Figma.md is project guidance, not an installable skill; see the [Agent Skills specification](https://agentskills.io/specification) for the separate SKILL.md package format.
+[AGENTS.md guidance](https://agents.md/) and [Codex instruction discovery](https://developers.openai.com/codex/guides/agents-md/) explain scoped agent guidance. design/Figma.md is project Markdown, not an installable skill; the [Agent Skills specification](https://agentskills.io/specification) defines that separate format.

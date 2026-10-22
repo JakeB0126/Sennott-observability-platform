@@ -2,43 +2,40 @@
 
 ## Purpose and entry criteria
 
-Create a calm, legible dashboard that helps Sennott operators move from a review priority to evidence and a verification step. Read the [product brief](../docs/product-brief.md) and [data/evidence brief](../docs/data-and-evidence.md) first. This is ordinary project Markdown linked from AGENTS.md, not an automatically discovered or installable skill.
+Read [project context](../docs/project-context.md) first. Design for Sennott operators reviewing current issues and exploring historical evidence. This is project Markdown linked from AGENTS.md, not an automatically discovered/installable skill.
 
-Figma file/node links are **pending**. No mockups are created by this documentation setup. Before future Figma work, verify the requested target file, access, available plugin capabilities and applicable design/component skills. Recover and verify the latest visualizer before integrating its views. A mockup can use clearly labeled fictional fixtures while evidence remains unresolved.
+Figma file/node links are pending. Before future writes, verify the target file, access and available plugin capabilities; use the available design/component skills. No Figma mockups are created in this documentation task. The inspected HTML supplies historical visualization guidance; its generator/version must be reconciled before integration.
 
-## First milestone: three connected editable screens
+## First milestone
 
-1. **Priorities:** a readable sortable/filterable issue table with priority, issue, room/zone, evidence, observed time/duration, and review status.
-2. **Issue detail:** observation summary, exact source-backed rule/comparison, annotated chart, coverage and mapping limitations, suggested verification step, and Open in Explore.
-3. **Explore:** matching room/zone, date, and metric context, with a clear return path preserving Priorities filters.
+Create three connected editable screens and a small shared component set:
 
-Include a small Data status surface/state within this scope. It separates missing coverage and ambiguous locations from building conditions. Proposed priority bands (Review soon, Review, Monitor) are unapproved design labels; distinguish them from review status and mapping confidence.
+1. **Priorities:** a readable sortable/filterable issue table grounded in the intended live API.
+2. **Issue detail:** observation, rule/comparison, chart, limitations, verification step and Open in Explore.
+3. **Explore:** matching historical room/zone/date/metric context with a return path preserving filters.
 
-## Ordered design workflow
+Include a small Data status surface. Use plain operator labels and distinguish API-reported online/offline state, stale data, unknown coverage and ambiguous mappings. Preserve the inspected visualizer's meaning while simplifying navigation through progressive disclosure. Treat priority bands and the linked mentor document's rule proposals as drafts awaiting review, not approved triggers.
 
-1. Inspect the target file's existing styles, variables and components before creating replacements. Use the available Figma design and component skills.
-2. Establish shared typography, spacing, neutral surfaces, one blue/teal accent, semantic status treatment and chart colors/units. Prefer calm hierarchy and readable table density; avoid walls of KPI cards and decorative gradients.
-3. Build editable frames with Auto Layout and a small reusable component set: navigation, filters, table rows/headers, status labels, evidence/coverage indicators, chart containers and detail actions. Include relevant component states.
-4. Connect one coherent desktop investigation flow. Preserve room/date/metric context and annotate sorting/filtering, return behavior, and review-state transitions. Do not imply that a static screenshot is interactive.
-5. Add empty, insufficient-data and ambiguous-location states, plus keyboard/focus annotations. Use plain operator language; pair color with text. Styling alone does not establish accessibility.
-6. Review at realistic desktop and narrower widths for table overflow, clipped chart labels, legends, units, contrast, reading order and focus visibility. Inspect screenshots and the editable structure; test prototype navigation where available.
-7. Record actual file/node URLs, reviewed decisions, unresolved questions and any differences from repository guidance. Review the milestone before implementation.
+## Ordered workflow
 
-## Evidence and acceptance checklist
+1. Inspect existing Figma styles, variables and components before creating replacements.
+2. Establish shared typography, spacing, light neutral surfaces, one blue/teal accent and consistent chart colors/units. Prefer calm hierarchy and readable table density; avoid decorative gradients and walls of KPI cards.
+3. Build editable frames with Auto Layout and shared tokens/components for navigation, filters, tables, status/evidence labels, chart containers and detail actions. Include relevant states.
+4. Connect one coherent desktop investigation flow. Carry location/date/metric context and annotate sorting, filtering, return and review transitions. A screenshot does not establish interactivity.
+5. Iterate on empty, loading, API-error, stale, insufficient-data and ambiguous-location states. Label fictional fixture data prominently, including mock live values.
+6. Review at realistic desktop and narrower widths for table overflow, clipped labels, units, legends and reading order. Pair status color with text, annotate keyboard/focus behavior, and test prototype navigation where available. Styling alone does not establish accessibility.
+7. Record actual file/node URLs, review decisions, limitations and unresolved questions. Review the three-screen milestone before implementation; repository and Figma do not automatically sync.
 
-- Every observation has a source-backed metric/evidence label or a prominent **Fictional example** label.
-- Historical/batch status, verified data-through time and observation window are visible; no simulated live alarm.
-- No unapproved numeric thresholds or unsupported causal, health, compliance, occupancy or savings claims.
-- Priority, workflow status, coverage and mapping confidence remain distinguishable.
-- The issue-detail chart and Explore view share location, dates, metric and units; return preserves filters.
-- Empty/uncertain states explain what is unavailable and what can be checked next.
-- Editable frames, shared tokens/components and interaction annotations are present; text and status are readable without relying on color alone.
-- Review notes include realistic-width screenshots, overflow/label findings, actual prototype checks, and limitations. Keyboard and accessibility expectations must later be verified in implementation.
+## Checks to evolve with the design
 
-## Handoff and optional guidance
+Check that observation labels and charts are source-backed or clearly fictional; historical windows are distinct from live observation/freshness times; missing values never appear normal; and issue detail and Explore share context or explain unavailable history. Keep priority, review status and confidence distinct. Avoid unsupported causal claims and final numeric rules.
 
-This repository governs content, behavior and evidence. Figma governs reviewed visual design. No automatic sync is assumed. Implementation architecture is undecided; do not choose React solely to produce mockups.
+Use screenshots to inspect layout and actual prototype interactions to inspect navigation. Refine accessibility and missing-data behavior throughout design and eventual implementation; runtime keyboard, focus and data-state behavior require implementation checks. There is no separate upfront acceptance document.
 
-Recommended implementation resources, **not installed by this task**: [shadcn/ui skills](https://ui.shadcn.com/docs/skills) if React is selected, and [Vercel agent resources](https://vercel.com/docs/agent-resources/skills), including web-design-guidelines and building-components. Verify applicability and availability later.
+## References and later implementation
 
-References: [Carbon data-table guidance](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines) for readable tables and progressive disclosure; [Agent Skills specification](https://agentskills.io/specification) for a future reusable skill package (a directory containing SKILL.md with YAML name/description and optional references/scripts). Create a custom installable skill only if later reuse warrants it.
+This repo governs content, behavior and evidence; Figma governs reviewed visual design. Architecture is undecided.
+
+Recommended, not installed: [shadcn/ui skills](https://ui.shadcn.com/docs/skills) if React is selected, and [Vercel agent resources](https://vercel.com/docs/agent-resources/skills), including web-design-guidelines and building-components. Verify applicability later.
+
+[Carbon data-table guidance](https://www.carbondesignsystem.com/building-blocks/core/components/data-table/guidelines) supports readable tables and progressive disclosure. The [Agent Skills specification](https://agentskills.io/specification) defines reusable packages with SKILL.md YAML name/description and optional references/scripts; a custom package is unnecessary for this project playbook.
