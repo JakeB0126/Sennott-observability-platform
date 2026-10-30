@@ -1,0 +1,65 @@
+.page { display: flex; flex-direction: column; gap: 24px; }
+.heading { display: flex; justify-content: space-between; gap: 24px; min-height: 76px; }
+.heading > div > p { margin-top: 8px; color: var(--color-muted); }
+.source { text-align: right; font-size: 14px; line-height: 20px; min-width: 200px; }
+.source small { display: block; margin-top: 8px; font-size: 13px; }
+.banner, .coverage { background: var(--color-teal-soft); padding: 12px 16px; border-radius: var(--radius-6); font-size: 14px; line-height: 20px; }
+.banner strong, .coverage strong { color: var(--color-teal); font-weight: 500; display: block; margin-bottom: 6px; }
+.workspace { display: grid; grid-template-columns: 208px minmax(0,1fr); gap: 24px; }
+.analysisNav { display: flex; flex-direction: column; gap: 4px; align-self: start; }
+.analysisNav > p { font-size: 13px; line-height: 20px; color: var(--color-muted); margin-bottom: 4px; }
+.analysisNav button { min-height: 52px; padding: 4px 12px; text-align: left; border: 0; background: transparent; font-size: 14px; line-height: 20px; font-weight: 500; color: var(--color-ink); }
+.analysisNav button span { display: block; }
+.analysisNav button:disabled { color: var(--color-muted); cursor: not-allowed; }
+.analysisNav button[aria-current] { background: var(--color-teal-soft); color: var(--color-teal); }
+.analysisNav button:hover:not(:disabled) { background: var(--color-hover); }
+.analysisNav small { margin-top: 12px; color: var(--color-muted); font-size: 13px; line-height: 20px; }
+.analysis { min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+.analysisHeading p { margin-top: 4px; color: var(--color-muted); font-size: 14px; line-height: 20px; }
+.filters { display: grid; grid-template-columns: 1.1fr 1.35fr 1fr 1.1fr; gap: 12px; align-items: start; }
+.label { display: block; margin-bottom: 6px; color: var(--color-muted); font-size: 13px; line-height: 20px; font-weight: 500; }
+.picker { min-width: 0; position: relative; }
+.picker summary { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 44px; padding: 10px 16px; border: 1px solid var(--color-control-line); background: var(--color-surface); border-radius: var(--radius-6); font-size: 14px; line-height: 20px; cursor: pointer; list-style: none; }
+.picker summary::-webkit-details-marker { display: none; }
+.picker summary img { flex: none; }
+.pickerPanel { position: absolute; z-index: 4; left: 0; top: 76px; width: min(380px, 85vw); padding: 16px; border: 1px solid var(--color-control-line); border-radius: var(--radius-6); background: var(--color-surface); box-shadow: 0 4px 12px #20333018; font-size: 14px; }
+.pickerPanel > input { display: block; width: 100%; margin: 6px 0 12px; padding: 10px; border: 1px solid var(--color-control-line); }
+.sensorOptions { max-height: 300px; overflow: auto; margin-bottom: 12px; }
+.sensorOptions label { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; }
+.sensorOptions input { margin-top: 5px; accent-color: var(--color-teal); }
+.sensorOptions small { display: block; color: var(--color-muted); }
+.selection { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; }
+.selection p, .secondary, .chartHint { color: var(--color-muted); font-size: 13px; line-height: 20px; }
+.selection button { flex: none; border-color: transparent; }
+.card { border: 1px solid var(--color-line); border-radius: var(--radius-10); padding: 24px; background: var(--color-surface); display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card h3 { font-size: 20px; line-height: 28px; font-weight: 600; }
+.card > .secondary { font-size: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--color-muted); font-size: 13px; line-height: 20px; font-weight: 500; }
+.chartContainer { width: 100%; min-width: 0; }
+.chartScroll { overflow-x: auto; scrollbar-color: var(--color-control-line) var(--color-subtle); }
+.chartScroll svg { display: block; width: 100%; min-width: 520px; font-family: var(--font-family); }
+.chartScroll [data-tip]:focus { outline: 2px solid var(--color-teal); outline-offset: -2px; }
+.chartHint { margin-top: 4px; }
+.chartReadout { margin-top: 8px; background: var(--color-teal-soft); border-radius: 6px; padding: 8px 12px; font-size: 13px; line-height: 20px; white-space: pre-line; }
+.methods { border: 1px solid var(--color-line); border-radius: 6px; background: var(--color-surface); font-size: 14px; line-height: 20px; }
+.methods > summary { display: flex; justify-content: space-between; padding: 12px 16px; color: var(--color-teal); font-weight: 500; list-style: none; cursor: pointer; }
+.methods summary::-webkit-details-marker { display: none; }
+.methods[open] summary > span { transform: rotate(45deg); }
+.methods > div { padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.warning { background: var(--color-amber-soft); }
+.warning strong { color: var(--color-amber); }
+.twoColumns { display: grid; grid-template-columns: 1.05fr 1fr; gap: 24px; }
+.tableScroll { overflow-x: auto; }
+.dataTable { width: 100%; border-collapse: collapse; text-align: left; font-size: 14px; line-height: 20px; }
+.dataTable th { color: var(--color-muted); font-weight: 500; background: var(--color-subtle); }
+.dataTable th, .dataTable td { padding: 12px 8px; border-bottom: 1px solid var(--color-line); }
+@media (max-width: 1350px) { .filters { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 1000px) { .workspace { grid-template-columns: 180px minmax(0,1fr); gap: 16px; } .twoColumns { grid-template-columns: 1fr; } }
+@media (max-width: 760px) { .heading { flex-wrap: wrap; } .source { text-align: left; } .workspace { grid-template-columns: minmax(0,1fr); } .analysisNav { display: grid; grid-template-columns: 1fr 1fr; } .analysisNav > p, .analysisNav > small { grid-column: 1/-1; } .card { padding: 16px; } }
+@media (max-width: 540px) { .filters { grid-template-columns: 1fr; } .selection { align-items: flex-start; } .dataTable { min-width: 430px; } }
+
+.compactChart .chartScroll svg { min-width: 400px; }
+.legendSwatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--color-line); margin-right: 5px; vertical-align: -1px; }
+
+.pickerActions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.colorScale { height: 10px; border-radius: 3px; border: 1px solid var(--color-line); }

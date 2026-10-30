@@ -1,0 +1,4 @@
+.badge { display: inline-flex; align-items: center; justify-content: center; min-height: 28px; padding: 4px var(--space-12); border-radius: var(--radius-6); font-size: 13px; line-height: 20px; font-weight: 500; white-space: nowrap; }
+.attention { color: var(--color-amber); background: var(--color-amber-soft); }
+.review { color: var(--color-blue); background: var(--color-blue-soft); }
+.neutral { color: var(--color-muted); background: var(--color-subtle); }

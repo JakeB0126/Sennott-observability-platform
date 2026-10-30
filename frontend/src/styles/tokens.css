@@ -1,0 +1,33 @@
+/* Read from Figma Priorities 4:2, compact 8:144 and shared component variants. */
+:root {
+  --color-canvas: #f6f7f5;
+  --color-surface: #ffffff;
+  --color-ink: #203330;
+  --color-muted: #53645f;
+  --color-line: #d9e0dc;
+  --color-control-line: #7b8d86;
+  --color-teal: #0a625a;
+  --color-teal-soft: #e5f1ed;
+  --color-hover: #f0f6f3;
+  --color-amber: #86470b;
+  --color-amber-soft: #fff0da;
+  --color-blue: #365a76;
+  --color-blue-soft: #eaf1f6;
+  --color-subtle: #eff2f0;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --radius-6: 6px;
+  --radius-10: 10px;
+  --font-family: 'IBM Plex Sans', system-ui, sans-serif;
+  --page-gutter: 48px;
+}
+@media (max-width: 1000px) { :root { --page-gutter: 24px; } }
+@media (max-width: 540px) { :root { --page-gutter: 16px; } }

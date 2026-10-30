@@ -1,0 +1,14 @@
+{
+  "kind": "prepared historical report outputs",
+  "repository": "https://github.com/JakeB0126/building-observability-data",
+  "commit": "cfd4caf85f7b3c380e42ecbd89cda3403331c4ba",
+  "path": "environmental_patterns_thermal_zones.html",
+  "gitBlob": "4b3ed5d3846a6510c32a97b8d129880979f05800",
+  "sha256": "afd69b215950daa7d155d346f971418643a4646a868770e98e44bf11a312cc08",
+  "captured": "2026-10-29",
+  "daily": "Full prepared pattern series/statistics and methodsSupport, split by period and calendar; all supported rooms retained.",
+  "thermal": "All saved thermal weighted summaries, distributions, peer deviations, membership and support; all cohorts and bases.",
+  "seasonal": "All 11 rooms of prepared hourly summaries, loaded per room. Original seasonal selection/estimate/bootstrap functions reused unchanged in a local worker; no raw processing.",
+  "weather": "Original aligned indoor and cached outdoor hourly outputs split by period; source date masks and UTC joins preserved.",
+  "verification": "frontend/verification/report-parity.json; 47 original-report comparison cases and complete prepared-value equality."
+}

@@ -1,0 +1,594 @@
+{
+  "checkedAt": "2026-10-29T18:07:54.602Z",
+  "sourceSha256": "afd69b215950daa7d155d346f971418643a4646a868770e98e44bf11a312cc08",
+  "sevenViewBaselinePreserved": true,
+  "patternSensors": 26,
+  "seasonalRooms": 11,
+  "checks": [
+    {
+      "group": "D1–D2, W1–W3, C1–C2, H1, R1–R3",
+      "period": "primary",
+      "calendar": "main",
+      "sensors": 17,
+      "allPreparedValuesEqual": true
+    },
+    {
+      "group": "D1–D2, W1–W3, C1–C2, H1, R1–R3",
+      "period": "primary",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "allPreparedValuesEqual": true
+    },
+    {
+      "group": "D1–D2, W1–W3, C1–C2, H1, R1–R3",
+      "period": "repeat",
+      "calendar": "main",
+      "sensors": 17,
+      "allPreparedValuesEqual": true
+    },
+    {
+      "group": "D1–D2, W1–W3, C1–C2, H1, R1–R3",
+      "period": "repeat",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "allPreparedValuesEqual": true
+    },
+    {
+      "group": "T1–T7",
+      "cohort": "main36",
+      "bothBasesAndAllRoomsSensorsEqual": true,
+      "allQuantilesDeviationsProfilesSupportEqual": true
+    },
+    {
+      "group": "T1–T7",
+      "cohort": "matched32",
+      "bothBasesAndAllRoomsSensorsEqual": true,
+      "allQuantilesDeviationsProfilesSupportEqual": true
+    },
+    {
+      "group": "T1–T7",
+      "cohort": "long32",
+      "bothBasesAndAllRoomsSensorsEqual": true,
+      "allQuantilesDeviationsProfilesSupportEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6305"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 201,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6145"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 228,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6143"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 216,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 328,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6111"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 316,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6113"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 328,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6307"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 168,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6215"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 210,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6425"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 329,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6104"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 328,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6141"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "spring_summer",
+      "retainedDates": 213,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 313,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "temperature_f",
+      "rule": "sensitivity",
+      "days": "standard",
+      "calendar": "regular",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 276,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "temperature_f",
+      "rule": "exploratory",
+      "days": "weekday",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 324,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "temperature_f",
+      "rule": "primary",
+      "days": "weekend",
+      "calendar": "regular",
+      "quality": "retained",
+      "pair": "four_seasons",
+      "retainedDates": 265,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "relative_humidity_pct",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "masked",
+      "pair": "summer_winter",
+      "retainedDates": 301,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "relative_humidity_pct",
+      "rule": "sensitivity",
+      "days": "standard",
+      "calendar": "regular",
+      "quality": "masked",
+      "pair": "summer_winter",
+      "retainedDates": 268,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "relative_humidity_pct",
+      "rule": "exploratory",
+      "days": "weekday",
+      "calendar": "all",
+      "quality": "masked",
+      "pair": "summer_winter",
+      "retainedDates": 312,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "relative_humidity_pct",
+      "rule": "primary",
+      "days": "weekend",
+      "calendar": "regular",
+      "quality": "masked",
+      "pair": "four_seasons",
+      "retainedDates": 257,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "dew_point_f",
+      "rule": "primary",
+      "days": "all",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 313,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "dew_point_f",
+      "rule": "sensitivity",
+      "days": "standard",
+      "calendar": "regular",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 276,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "dew_point_f",
+      "rule": "exploratory",
+      "days": "weekday",
+      "calendar": "all",
+      "quality": "retained",
+      "pair": "summer_winter",
+      "retainedDates": 324,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6414",
+        "6111",
+        "6113",
+        "6425",
+        "6104"
+      ],
+      "metric": "dew_point_f",
+      "rule": "primary",
+      "days": "weekend",
+      "calendar": "regular",
+      "quality": "retained",
+      "pair": "four_seasons",
+      "retainedDates": 265,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "S1–S6",
+      "rooms": [
+        "6305",
+        "6145",
+        "6143",
+        "6414",
+        "6111",
+        "6113",
+        "6307",
+        "6215",
+        "6425",
+        "6104",
+        "6141"
+      ],
+      "metric": "temperature_f",
+      "rule": "exploratory",
+      "days": "all",
+      "calendar": "all",
+      "quality": "masked",
+      "pair": "four_seasons",
+      "retainedDates": 149,
+      "samplesProfilesEstimatesIntervalsAndSensitivityEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "main",
+      "sensors": 1,
+      "scale": "daily",
+      "matchedHours": 984,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "main",
+      "sensors": 1,
+      "scale": "hourly",
+      "matchedHours": 984,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "main",
+      "sensors": 17,
+      "scale": "daily",
+      "matchedHours": 336,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "main",
+      "sensors": 17,
+      "scale": "hourly",
+      "matchedHours": 336,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "calendar_regular",
+      "sensors": 1,
+      "scale": "daily",
+      "matchedHours": 816,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "calendar_regular",
+      "sensors": 1,
+      "scale": "hourly",
+      "matchedHours": 816,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "scale": "daily",
+      "matchedHours": 216,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "primary",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "scale": "hourly",
+      "matchedHours": 216,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "main",
+      "sensors": 1,
+      "scale": "daily",
+      "matchedHours": 888,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "main",
+      "sensors": 1,
+      "scale": "hourly",
+      "matchedHours": 888,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "main",
+      "sensors": 17,
+      "scale": "daily",
+      "matchedHours": 504,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "main",
+      "sensors": 17,
+      "scale": "hourly",
+      "matchedHours": 504,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "calendar_regular",
+      "sensors": 1,
+      "scale": "daily",
+      "matchedHours": 720,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "calendar_regular",
+      "sensors": 1,
+      "scale": "hourly",
+      "matchedHours": 720,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "scale": "daily",
+      "matchedHours": 336,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    },
+    {
+      "group": "O1–O3",
+      "period": "repeat",
+      "calendar": "calendar_regular",
+      "sensors": 17,
+      "scale": "hourly",
+      "matchedHours": 336,
+      "maskTimelineAndFullPeriodMeanEqual": true
+    }
+  ],
+  "limitations": "Representative control combinations plus exact comparison of every bundled prepared value. Does not claim exhaustive browser coverage of all selection combinations."
+}
