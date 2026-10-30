@@ -15,4 +15,14 @@ docker compose up -d --build
 The database initializes on first startup; collection begins after its health
 check passes.
 
+For a separate CSV import, upload files via SFTP to the project's gitignored
+`import_data/` directory on the VM, then run from the project root:
+
+```sh
+docker compose run --rm --build importer
+```
+
+CSV timestamps default to Eastern time; override with `--timezone UTC` if needed.
+Missing weather is fetched automatically. Normal startup does not run the importer.
+
 See [backend](backend/README.md) and [database](database/README.md) for details.

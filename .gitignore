@@ -5,3 +5,4 @@ __pycache__/
 /testing/
 /joined_output.txt
 .DS_Store
+/import_data/

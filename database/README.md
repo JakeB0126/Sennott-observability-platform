@@ -57,8 +57,11 @@ fails for that hour.
 SELECT
     sd.timestamp,
     s.id AS sensor_id,
-    s.name,
-    s.zone,
+    s.govee_device_id,
+    s.room_number,
+    r.name AS room_name,
+    r.zone,
+    r.room_orientation,
     sd.temperature AS indoor_temperature,
     sd.humidity AS indoor_humidity,
     oc.temperature AS outdoor_temperature,
@@ -67,6 +70,8 @@ SELECT
 FROM platform_db.sensor_data sd
 JOIN platform_db.sensor s
     ON s.id = sd.sensor_id
+LEFT JOIN platform_db.room r
+    ON r.room_number = s.room_number
 LEFT JOIN platform_db.outside_conditions oc
     ON oc.timestamp = date_trunc('hour', sd.timestamp, 'UTC')
 ORDER BY sd.timestamp DESC, s.id;

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Load Govee readings every 10 minutes and Open-Meteo data hourly.
+"""Load Govee readings at 10-minute clock boundaries and Open-Meteo data hourly.
 
 Temperatures are Fahrenheit, humidity percent, radiation W/m². All timestamps
 are UTC. Outdoor timestamps label the UTC hour of collection. API values are
@@ -54,19 +54,23 @@ def number(value):
     return result if math.isfinite(result) else None
 
 
+def register_sensor(conn, device_name):
+    """Resolve the name shown in Govee to an integer ID, preserving its room."""
+    return conn.execute(
+        """INSERT INTO platform_db.sensor (govee_device_id) VALUES (%s)
+           ON CONFLICT (govee_device_id) DO UPDATE
+           SET govee_device_id = EXCLUDED.govee_device_id RETURNING id""",
+        (device_name,),
+    ).fetchone()[0]
+
+
 def store_sensors(conn, sensors, readings, timestamp):
-    """Refresh sensor names and store online readings without duplicates."""
+    """Register devices and store online readings, preserving room assignments."""
     saved = 0
     with conn.transaction():
         for sensor in sensors:
             device_id = sensor["device"]
-            sensor_id = conn.execute(
-                """INSERT INTO platform_db.sensor (govee_device_id, name)
-                   VALUES (%s, %s)
-                   ON CONFLICT (govee_device_id) DO UPDATE SET name = EXCLUDED.name
-                   RETURNING id""",
-                (device_id, sensor.get("deviceName") or device_id),
-            ).fetchone()[0]
+            sensor_id = register_sensor(conn, sensor["deviceName"])
             reading = readings.get(device_id)
             # Offline values can be stale; don't insert them as new measurements.
             if not reading or not reading["online"]:
@@ -128,12 +132,20 @@ def store_weather(conn, rows):
             )
 
 
-def main():
-    """Validate configuration and collect on schedule, isolating source failures."""
+def wait_for_next_poll(interval):
+    """Sleep until the next clock-aligned interval, skipping missed polls."""
+    delay = interval - time.time() % interval
+    LOG.info("Next collection in %.1f seconds", delay)
+    time.sleep(delay)
+
+
+def init():
+    """Set up logging, arguments, configuration, and optional database creation."""
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Pull once and exit")
     parser.add_argument("--init-db", action="store_true", help="Create tables in a fresh database first")
-    parser.add_argument("--interval", type=int, default=600, help="Sensor poll interval in seconds (default: 600)")
+    parser.add_argument("--interval", type=int, default=600, help="Clock-aligned poll interval in seconds (default: 600)")
     args = parser.parse_args()
     if args.interval <= 0:
         parser.error("--interval must be positive")
@@ -157,10 +169,15 @@ def main():
         with connect() as conn:
             conn.execute((ROOT / "database" / "schema.sql").read_text())
         LOG.info("Created database schema")
+    return args, api_key
 
+
+def event_loop(api_key, interval=600, once=False):
+    """Sleep, fetch, and store readings; refresh outdoor conditions hourly."""
     last_weather_hour = None
     while True:
-        started = time.monotonic()
+        if not once:
+            wait_for_next_poll(interval)
         now = datetime.now(timezone.utc)
         failed = False
         try:
@@ -170,7 +187,7 @@ def main():
             readings = poll_all(api_key, sensors)
             with connect() as conn:
                 saved = store_sensors(conn, sensors, readings, now)
-            LOG.info("Govee: stored %d readings from %d sensors; names refreshed", saved, len(sensors))
+            LOG.info("Govee: stored %d readings from %d sensors", saved, len(sensors))
             if saved < len(sensors):
                 LOG.warning("Skipped %d offline, failed, or empty readings", len(sensors) - saved)
         except Exception:
@@ -188,13 +205,17 @@ def main():
             except Exception:
                 LOG.exception("Weather collection failed; will retry next cycle")
                 failed = True
-        if args.once:
+        if once:
             return 1 if failed else 0
-        time.sleep(max(0, args.interval - (time.monotonic() - started)))
+
+
+def main():
+    """Initialize the fetcher, then start its collection loop."""
+    args, api_key = init()
+    return event_loop(api_key, interval=args.interval, once=args.once)
 
 
 if __name__ == "__main__":
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     try:
         raise SystemExit(main())
     except KeyboardInterrupt:

@@ -1,4 +1,40 @@
 services:
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - type: bind
+        source: ./caddy/Caddyfile
+        target: /etc/caddy/Caddyfile
+        read_only: true
+      - caddy_data:/data
+      - caddy_config:/config
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+
+  server:
+    build:
+      context: ./server
+    env_file:
+      - ./database/.env
+    environment:
+      POSTGRES_HOST: postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/fetchall', timeout=5).close()"]
+      interval: 10s
+      timeout: 6s
+      retries: 6
+      start_period: 10s
+    restart: unless-stopped
+
   postgres:
     image: postgres:17.11
     volumes:
@@ -31,3 +67,28 @@ services:
       postgres:
         condition: service_healthy
     restart: unless-stopped
+
+  importer:
+    profiles: ["tools"]
+    build:
+      context: ./backend
+    entrypoint: ["python", "import_csv.py", "/imports"]
+    command: []
+    env_file:
+      - ./database/.env
+      - ./backend/.env
+    environment:
+      POSTGRES_HOST: postgres
+    volumes:
+      - type: bind
+        source: ./import_data
+        target: /imports
+        read_only: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+volumes:
+  caddy_data:
+  caddy_config:
