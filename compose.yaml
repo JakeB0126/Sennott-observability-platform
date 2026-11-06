@@ -22,13 +22,14 @@ services:
       context: ./server
     env_file:
       - ./database/.env
+      - ./server/.env
     environment:
       POSTGRES_HOST: postgres
     depends_on:
       postgres:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/fetchall', timeout=5).close()"]
+      test: ["CMD", "python", "-c", "import os; from urllib.request import Request, urlopen; urlopen(Request('http://127.0.0.1:8000/fetchall', headers={'X-API-Key': os.getenv('API_KEY', '')}), timeout=5).close()"]
       interval: 10s
       timeout: 6s
       retries: 6

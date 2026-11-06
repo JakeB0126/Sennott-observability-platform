@@ -8,7 +8,7 @@ The fetcher waits for the next `:00`, `:10`, `:20`, etc. before collecting.
 `backend/.env`: Govee key and building coordinates.
 `database/.env`: database credentials. Both are gitignored.
 
-From the project root (Also launches database if it isn't up already):
+From the project root, start the stack and follow collection logs:
 
 ```sh
 docker compose up -d --build

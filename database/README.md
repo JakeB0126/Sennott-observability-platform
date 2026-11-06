@@ -19,9 +19,10 @@ completed hour or shifting timestamps backward. All sensors share the same
 outdoor snapshot. Queries associate readings by UTC hour rather than a
 foreign key between indoor and outdoor records.
 
-No custom SQL functions, procedures, or triggers are currently defined.
-Collection, sensor registration, name updates, and weather upserts are handled
-by [the Python loader](../backend/data_loader.py).
+PL/pgSQL functions `get_sensors`, `get_latest_readings`, and
+`get_outside_conditions` serve current data; `get_sensor_id` and
+`get_sensor_readings` support sensor history. The `export_readings` view provides
+the CSV join below. Definitions are in [schema.sql](schema.sql).
 
 ## Initialization and operation
 
@@ -49,6 +50,7 @@ docker compose exec postgres sh -c 'PGOPTIONS="-c search_path=platform_db" psql 
 
 ## Joined readings for CSV output
 
+`GET /export` downloads this join as `sensor_data.csv` with a header row.
 Each indoor reading joins to its sensor and the single outdoor snapshot for
 its UTC hour. The left join preserves indoor readings if weather collection
 fails for that hour.
