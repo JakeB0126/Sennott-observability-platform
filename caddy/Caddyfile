@@ -1,0 +1,3 @@
+cs1980capstonet13.swedencentral.cloudapp.azure.com {
+	reverse_proxy server:8000
+}

@@ -4,7 +4,7 @@ A planned dashboard for nontechnical Sennott building managers: review current e
 
 **Current implementation:** the shared application layout, Priorities and Explore frontend in [`frontend/`](frontend/), using React, JavaScript, Vite and CSS Modules. Priorities uses clearly fictional local fixtures. Explore uses prepared historical report outputs, with all eight report analyses and their distributions, comparisons and evidence views implemented. **Issue Detail was checked and is absent**; its existing unavailable links are preserved.
 
-**Intended architecture:** live API outputs for Priorities; historical data for Explore. All frontend flows will be built before real API integration, which comes last. The pipeline owns cleaning and processing. No backend, database, ingestion, authentication or live API connection is included, and no deployed endpoint has been verified.
+**Intended architecture:** live API outputs for Priorities; historical data for Explore. All frontend flows will be built before real API integration, which comes last. The pipeline owns cleaning and processing. The backend, PostgreSQL schema, ingestion and API-key-protected FastAPI service are now included from the backend branch. The frontend remains on local fixtures/prepared historical assets; no live API connection or deployed endpoint has been verified.
 
 - [Project context](docs/project-context.md): canonical app brief, data boundary, inspected visualizer, and open decisions.
 - [Figma playbook](design/Figma.md): design workflow and evidence boundaries.
@@ -95,4 +95,45 @@ Development-only `exploreState=loading`, `error`, `empty` and `insufficient` par
 
 The migration passed 47 direct original-report parity cases and all 57 frontend tests, lint and production build. Browser checks covered all eight views at 1440, 1280, 900 and 390px, including detailed seasonal and thermal states. Prepared-value equality is exhaustive for bundled assets; interaction testing uses representative selections, not every possible room subset. Accessibility checks cover document structure plus browser focus/readability; they are not a claim of full conformance or physical-device testing.
 
-Issue Detail remains unimplemented and outside this migration. Priorities is preserved. Figma and the source-analysis repository are unchanged; no deployment, commit or push is included.
+Issue Detail remains unimplemented and outside this migration. Priorities is preserved. Figma and the source-analysis repository are unchanged; that migration did not include deployment.
+
+
+## Backend integration
+
+The following setup documentation comes from the backend branch. Its implementation and original commit history are retained alongside the existing frontend. Bringing both codebases into this repository does not connect the frontend to the API or deploy the stack.
+
+### Observability Platform Backend
+
+Collects indoor temperature and humidity from Govee sensors every 10 minutes
+and outdoor temperature, humidity, and shortwave radiation from Open-Meteo
+hourly. A Python 3.10 loader stores the readings in PostgreSQL 17.11.
+FastAPI serves current readings, sensor history, and CSV downloads through Caddy.
+
+Configure `backend/.env` with `GOVEE_API_KEY`, `BUILDING_LATITUDE`, and
+`BUILDING_LONGITUDE`; configure `database/.env` with `POSTGRES_USER`,
+`POSTGRES_PASSWORD`, `POSTGRES_DB`, and `POSTGRES_PORT`. Set `API_KEY` in
+`server/.env`. All three files are gitignored and must be supplied on the host.
+
+```sh
+docker compose up -d --build
+```
+
+Starts Postgres, the fetcher, FastAPI, and Caddy. The database initializes on
+first startup; collection and the API wait for its health check.
+
+Caddy uses the hostname in [caddy/Caddyfile](caddy/Caddyfile) for automatic HTTPS.
+Point its DNS at the host and allow inbound TCP ports 80/443.
+FastAPI and Postgres are only accessible inside the Compose network.
+
+For a separate CSV import, upload files via SFTP to the project's gitignored
+`import_data/` directory on the VM, then run from the project root:
+
+```sh
+docker compose run --rm --build importer
+```
+
+CSV timestamps default to Eastern time; override with `--timezone UTC` if needed.
+Missing weather is fetched automatically. Normal startup does not run the importer.
+
+See [API](server/README.md), [collection/import](backend/README.md), and
+[database](database/README.md) for details.
