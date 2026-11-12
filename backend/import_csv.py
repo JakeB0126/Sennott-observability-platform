@@ -2,7 +2,7 @@
 """Import Govee CSV exports with Eastern time by default and progress bars.
 
 Ignore filename suffixes from _export_ onward. Floor sample times to the UTC
-10-minute grid and keep the latest sample per sensor/bucket across input files.
+15-minute grid and keep the latest sample per sensor/bucket across input files.
 Original CSVs are unchanged; existing database readings are retained.
 """
 
@@ -54,19 +54,27 @@ def sample_time(value, zone, fold=None):
 
 
 def read_samples(path, zone, fold):
-    """Stream validated Fahrenheit/humidity rows without loading entire files."""
+    """Stream readings, treating a repeated clock hour as the second DST fold."""
     with path.open(encoding="utf-8-sig", newline="") as stream:
         reader = csv.reader(stream)
         header = next(reader, [])
         if len(header) != 3 or header[1:] != ["Temperature_Fahrenheit", "Relative_Humidity"]:
             raise ValueError(f"Unexpected CSV columns in {path.name}")
+        hour, previous, occurrence = None, None, 0
         for line, row in enumerate(reader, start=2):
             if not row or all(not field.strip() for field in row):
                 continue
             try:
                 if len(row) != 3:
                     raise ValueError("Expected three columns")
-                timestamp = sample_time(row[0], zone, fold)
+                local = datetime.fromisoformat(row[0].strip())
+                current_hour = local.replace(minute=0, second=0, microsecond=0)
+                if current_hour != hour:
+                    hour, previous, occurrence = current_hour, None, 0
+                if previous is not None and local <= previous:
+                    occurrence = 1
+                previous = local
+                timestamp = sample_time(row[0], zone, occurrence if fold is None else fold)
                 temperature, humidity = number(row[1]), number(row[2])
                 for text, value in zip(row[1:], (temperature, humidity)):
                     if text.strip() and value is None:
@@ -193,7 +201,7 @@ def import_files(conn, files, zone, args):
         SELECT DISTINCT ON (sensor_id, bucket)
             sensor_id, bucket, temperature, humidity
         FROM (
-            SELECT *, to_timestamp(floor(extract(epoch FROM sample_time) / 600) * 600) AS bucket
+            SELECT *, to_timestamp(floor(extract(epoch FROM sample_time) / 900) * 900) AS bucket
             FROM csv_samples
         ) samples
         ORDER BY sensor_id, bucket, sample_time DESC, sequence DESC
@@ -208,7 +216,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
     parser.add_argument("--timezone", default="eastern", choices=("UTC", "America/New_York", "eastern"), help="CSV source timezone (default: eastern)")
-    parser.add_argument("--dst-fold", type=int, choices=(0, 1), help="Resolve repeated fall-back times: 0 first occurrence, 1 second")
+    parser.add_argument("--dst-fold", type=int, choices=(0, 1), help="Override automatic fall-back detection: 0 first occurrence, 1 second")
     parser.add_argument("--sensor-map", type=Path, help="JSON mapping export sensor names to names shown in Govee")
     parser.add_argument("--dry-run", action="store_true", help="Validate CSVs without database or API access")
     args = parser.parse_args()

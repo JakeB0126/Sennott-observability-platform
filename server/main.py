@@ -3,7 +3,7 @@
 import logging
 import os
 import secrets
-from asyncio import to_thread
+from asyncio import Lock, to_thread
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from tempfile import NamedTemporaryFile
@@ -15,10 +15,23 @@ from fastapi.responses import FileResponse
 from psycopg.rows import dict_row
 from psycopg_pool import AsyncConnectionPool, PoolTimeout
 from pydantic import BaseModel
-from starlette.background import BackgroundTask
 
 
 API_KEY = os.getenv("API_KEY", "")
+EXPORT_LOCK = Lock()
+
+
+class ExportDownload(FileResponse):
+    """Remove the export and release its slot, including on disconnect."""
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            try:
+                os.unlink(self.path)
+            finally:
+                EXPORT_LOCK.release()
 
 
 def api_key_check(request: Request):
@@ -94,24 +107,37 @@ app.add_middleware(
 @app.get("/export", dependencies=[Depends(api_key_check)], response_class=FileResponse)
 async def export_csv(request: Request):
     """Copy all joined readings to disk in chunks and download the CSV."""
-    output = NamedTemporaryFile(prefix="sensor-export-", suffix=".csv", delete=False)
+    if EXPORT_LOCK.locked():
+        raise HTTPException(status_code=429, detail="An export is already in progress")
+    await EXPORT_LOCK.acquire()
+    output = None
     try:
+        output = NamedTemporaryFile(prefix="sensor-export-", suffix=".csv", delete=False)
         with output:
             async with request.app.state.pool.connection() as conn:
                 async with conn.cursor() as cursor:
                     async with cursor.copy(
                         "COPY (SELECT * FROM platform_db.export_readings) TO STDOUT WITH (FORMAT CSV, HEADER)"
                     ) as copy:
+                        buffer = bytearray()
                         async for chunk in copy:
-                            await to_thread(output.write, chunk)
-        return FileResponse(
+                            buffer.extend(chunk)
+                            if len(buffer) >= 65536:
+                                await to_thread(output.write, buffer)
+                                buffer.clear()
+                        if buffer:
+                            await to_thread(output.write, buffer)
+        return ExportDownload(
             output.name,
             media_type="text/csv",
             filename="sensor_data.csv",
-            background=BackgroundTask(os.unlink, output.name),
         )
     except BaseException:
-        os.unlink(output.name)
+        try:
+            if output is not None:
+                os.unlink(output.name)
+        finally:
+            EXPORT_LOCK.release()
         raise
 
 

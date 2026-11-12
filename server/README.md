@@ -56,6 +56,7 @@ Downloads all joined indoor readings, sensor/room metadata, and hourly outdoor
 conditions as `sensor_data.csv`, including column headers.
 Data is copied to a temporary file in chunks;
 the file is removed after delivery.
+Only one export runs at a time per API process; concurrent export requests return `429`.
 
 ```sh
 curl --fail -H "X-API-Key: $API_KEY" "$BASE_URL/export" -o sensor_data.csv

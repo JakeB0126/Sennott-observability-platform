@@ -104,7 +104,7 @@ The following setup documentation comes from the backend branch. Its implementat
 
 ### Observability Platform Backend
 
-Collects indoor temperature and humidity from Govee sensors every 10 minutes
+Collects indoor temperature and humidity from Govee sensors every 15 minutes
 and outdoor temperature, humidity, and shortwave radiation from Open-Meteo
 hourly. A Python 3.10 loader stores the readings in PostgreSQL 17.11.
 FastAPI serves current readings, sensor history, and CSV downloads through Caddy.

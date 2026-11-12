@@ -10,7 +10,7 @@ in the `platform_db` schema. [schema.sql](schema.sql) defines the database struc
 
 ## Data collection
 
-Indoor readings are collected every 10 minutes; outdoor conditions are fetched
+Indoor readings are collected every 15 minutes; outdoor conditions are fetched
 once per UTC hour. Both temperature columns use Fahrenheit. Humidity is
 percent, radiation is W/m², and the loader uses UTC timestamps.
 

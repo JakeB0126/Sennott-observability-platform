@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Load Govee readings at 10-minute clock boundaries and Open-Meteo data hourly.
+"""Load Govee readings immediately, then every quarter hour; fetch weather hourly.
 
 Temperatures are Fahrenheit, humidity percent, radiation W/m². All timestamps
-are UTC. Outdoor timestamps label the UTC hour of collection. API values are
+are UTC. Sensor timestamps label the start of their 15-minute bucket.
+Outdoor timestamps label the UTC hour of collection. API values are
 stored as returned, without shifting timestamps to their measurement intervals.
 
 """
@@ -145,7 +146,7 @@ def init():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Pull once and exit")
     parser.add_argument("--init-db", action="store_true", help="Create tables in a fresh database first")
-    parser.add_argument("--interval", type=int, default=600, help="Clock-aligned poll interval in seconds (default: 600)")
+    parser.add_argument("--interval", type=int, default=900, help="Clock-aligned poll interval in seconds (default: 900)")
     args = parser.parse_args()
     if args.interval <= 0:
         parser.error("--interval must be positive")
@@ -172,13 +173,12 @@ def init():
     return args, api_key
 
 
-def event_loop(api_key, interval=600, once=False):
-    """Sleep, fetch, and store readings; refresh outdoor conditions hourly."""
+def event_loop(api_key, interval=900, once=False):
+    """Collect immediately, then wait for clock boundaries; fetch weather hourly."""
     last_weather_hour = None
     while True:
-        if not once:
-            wait_for_next_poll(interval)
         now = datetime.now(timezone.utc)
+        timestamp = datetime.fromtimestamp(now.timestamp() // interval * interval, timezone.utc)
         failed = False
         try:
             sensors = discover_sensors(api_key)
@@ -186,7 +186,7 @@ def event_loop(api_key, interval=600, once=False):
                 raise RuntimeError("Govee returned no temperature/humidity sensors")
             readings = poll_all(api_key, sensors)
             with connect() as conn:
-                saved = store_sensors(conn, sensors, readings, now)
+                saved = store_sensors(conn, sensors, readings, timestamp)
             LOG.info("Govee: stored %d readings from %d sensors", saved, len(sensors))
             if saved < len(sensors):
                 LOG.warning("Skipped %d offline, failed, or empty readings", len(sensors) - saved)
@@ -207,6 +207,7 @@ def event_loop(api_key, interval=600, once=False):
                 failed = True
         if once:
             return 1 if failed else 0
+        wait_for_next_poll(interval)
 
 
 def main():
