@@ -1,0 +1,6 @@
+.controls { display: flex; align-items: end; gap: 12px; flex-wrap: wrap; }
+.controls label { display: grid; gap: 4px; }
+.controls input[type="date"], .controls input[type="datetime-local"], .controls select { padding: 6px 10px; border: 1px solid var(--color-control-line); }
+.table { width: 100%; border-collapse: collapse; text-align: left; }
+.table th, .table td { padding: 10px 16px; border-bottom: 1px solid var(--color-line); }
+.table th { background: var(--color-subtle); }

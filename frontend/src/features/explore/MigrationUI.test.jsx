@@ -2,7 +2,7 @@ import {describe,it,expect} from 'vitest';
 import {render,screen,within,waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import axe from 'axe-core';
-import {App} from '../../app/App.jsx';
+import {App} from '../../test/ResearchApp.jsx';
 const ready={weekly:/Temperature by weekday and hour/,weekend:'Temperature · Weekdays versus weekends',working:'6104 · ST 6104 · Temperature',repeatability:'Daily swing · Temperature',outdoor:'Daily temperature through the period',seasonal:'Room 6104 · Available daily history',thermal:'Daily profiles on matched hours'};
 function show(view,suffix=''){window.history.replaceState({},'',`/explore?view=${view}${suffix}`);return render(<App/>);}
 async function loaded(view){await screen.findByRole('heading',{name:ready[view]});}

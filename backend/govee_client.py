@@ -50,12 +50,12 @@ def read_sensor(api_key, sensor):
         "sensor_name": sensor.get("deviceName") or sensor["device"],
         "temperature": states.get("sensorTemperature"),
         "humidity": states.get("sensorHumidity"),
-        "online": states.get("online") is True,
+        "online": states["online"] if isinstance(states.get("online"), bool) else None,
     }
 
 
 def poll_all(api_key, sensors):
-    """Read sensors concurrently, marking failed requests as offline."""
+    """Read sensors concurrently, leaving connectivity unknown on request failure."""
     readings = {}
     with ThreadPoolExecutor(max_workers=MAX_WORKERS) as executor:
         jobs = {executor.submit(read_sensor, api_key, sensor): sensor for sensor in sensors}
@@ -69,7 +69,7 @@ def poll_all(api_key, sensors):
                     "sensor_name": sensor.get("deviceName") or sensor["device"],
                     "temperature": None,
                     "humidity": None,
-                    "online": False,
+                    "online": None,
                 }
             readings[reading["sensor_id"]] = reading
     return readings

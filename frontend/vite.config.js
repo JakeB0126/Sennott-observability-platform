@@ -1,8 +1,25 @@
+import process from 'node:process';
 import { defineConfig } from 'vitest/config';
 import react from '@vitejs/plugin-react';
 
+// Only dashboard reads receive the backend credential, including in preview.
+const proxy = {
+  '^/api/(?:floor/(?:latest|snapshot)|rooms/[0-9]{4}/history)(?:\\?|$)': {
+    target: process.env.SENNOTT_API_ORIGIN || 'http://127.0.0.1:8000',
+    headers: { 'X-API-Key': process.env.API_KEY || '' },
+    configure(server) {
+      server.on('proxyRes', response => {
+        delete response.headers['access-control-allow-origin'];
+        response.headers['cache-control'] = 'no-store';
+      });
+    },
+  },
+};
+
 export default defineConfig({
   plugins: [react()],
+  server: { proxy },
+  preview: { proxy },
   test: {
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.js'],

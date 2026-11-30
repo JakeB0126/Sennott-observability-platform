@@ -73,6 +73,10 @@ def store_sensors(conn, sensors, readings, timestamp):
             device_id = sensor["device"]
             sensor_id = register_sensor(conn, sensor["deviceName"])
             reading = readings.get(device_id)
+            conn.execute("""
+                UPDATE platform_db.sensor SET last_poll_at=%s, reported_online=%s
+                WHERE id=%s AND (last_poll_at IS NULL OR last_poll_at <= %s)
+            """, (timestamp, reading.get("online") if reading else None, sensor_id, timestamp))
             # Offline values can be stale; don't insert them as new measurements.
             if not reading or not reading["online"]:
                 continue

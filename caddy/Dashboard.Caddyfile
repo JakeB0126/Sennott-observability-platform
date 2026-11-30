@@ -1,0 +1,21 @@
+:8080 {
+    @read {
+        method GET
+        path_regexp ^/api/(floor/(latest|snapshot)|rooms/6[0-9]{3}/history)$
+    }
+    handle @read {
+        reverse_proxy server:8000 {
+            header_up X-API-Key {env.API_KEY}
+            header_down -Access-Control-Allow-Origin
+            header_down Cache-Control no-store
+        }
+    }
+    handle /api/* {
+        respond 404
+    }
+    handle {
+        root * /srv
+        try_files {path} /index.html
+        file_server
+    }
+}

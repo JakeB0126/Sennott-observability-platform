@@ -5,8 +5,9 @@ import os
 import secrets
 from asyncio import Lock, to_thread
 from contextlib import asynccontextmanager
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from tempfile import NamedTemporaryFile
+from zoneinfo import ZoneInfo
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, Request
@@ -201,3 +202,139 @@ async def fetchall(request: Request):
             for sensor in sensors
         ],
     }
+
+
+BUCKET = timedelta(minutes=15)
+HISTORY_LIMIT = timedelta(days=31)
+UNITS = {"temperature": "°F", "humidity": "% RH"}
+
+
+def utc_time(value):
+    if value.utcoffset() is None:
+        raise HTTPException(422, "Include a UTC offset in each timestamp")
+    return value.astimezone(timezone.utc)
+
+
+async def read_rows(request, sql, params=()):
+    try:
+        async with request.app.state.pool.connection() as conn:
+            cursor = await conn.execute(sql, params)
+            return await cursor.fetchall()
+    except (psycopg.Error, PoolTimeout):
+        logging.getLogger(__name__).exception("Room readings unavailable")
+        raise HTTPException(503, "Database unavailable") from None
+
+
+def review_queue(rooms, bucket, at):
+    issues = []
+    monitored = False
+    for room in rooms:
+        for sensor in room["sensors"]:
+            poll = sensor["last_poll_at"]
+            if poll is None or not bucket - BUCKET <= poll <= at:
+                continue
+            online = sensor["reported_online"]
+            if online is not None:
+                monitored = True
+            if online is None:
+                issue = "Sensor status unavailable"
+            elif online is False:
+                issue = "Sensor reported offline"
+            elif sensor["state"] == "missing":
+                issue = "No reading available"
+            elif sensor["state"] == "stale":
+                issue = "Stale reading"
+            elif sensor["temperature"] is None or sensor["humidity"] is None:
+                issue = "Incomplete reading"
+            else:
+                continue
+            issues.append({"issue": issue, "type": "connectivity" if online is not True else "availability",
+                           "room_id": room["room_id"], "sensor_id": sensor["sensor_id"],
+                           "sensor_name": sensor["sensor_name"], "last_reading": sensor["timestamp"]})
+    return {"live_monitoring": monitored, "issues": issues if monitored else []}
+
+
+async def floor_snapshot(request, at, historical):
+    bucket = at.replace(minute=at.minute // 15 * 15, second=0, microsecond=0)
+    cutoff = bucket - BUCKET if historical else at
+    rows = await read_rows(request, """
+        SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
+               s.mapping_status, s.mapping_confidence, s.mapping_source,
+               s.last_poll_at, s.reported_online, d.timestamp, d.temperature, d.humidity
+        FROM platform_db.room r
+        LEFT JOIN platform_db.sensor s USING (room_number)
+        LEFT JOIN LATERAL (
+            SELECT timestamp, temperature, humidity FROM platform_db.sensor_data
+            WHERE sensor_id = s.id AND timestamp <= %s ORDER BY timestamp DESC LIMIT 1
+        ) d ON true
+        WHERE r.room_number ~ '^6[0-9]{3}$'
+        ORDER BY r.room_number, s.id
+    """, (cutoff,))
+    rooms = {}
+    for row in rows:
+        room_id = row.pop("room_id")
+        room = rooms.setdefault(room_id, {"room_id": room_id, "sensors": []})
+        if row["sensor_id"] is not None:
+            timestamp = row["timestamp"]
+            row["state"] = ("missing" if timestamp is None else
+                            "stale" if timestamp < bucket - BUCKET else "fresh")
+            if historical:
+                row.pop("last_poll_at")
+                row.pop("reported_online")
+            room["sensors"].append(row)
+    unmapped = await read_rows(request, """
+        SELECT id AS sensor_id, govee_device_id AS sensor_name, mapping_status,
+               mapping_confidence, mapping_source FROM platform_db.sensor
+        WHERE room_number IS NULL ORDER BY id
+    """)
+    response = {"as_of": at, "units": UNITS, "bucket_minutes": 15,
+            "rooms": list(rooms.values()), "unmapped_sensors": unmapped}
+    if not historical:
+        response["review_queue"] = review_queue(rooms.values(), bucket, at)
+    return response
+
+
+@app.get("/api/floor/latest", dependencies=[Depends(api_key_check)])
+async def latest_floor(request: Request):
+    return await floor_snapshot(request, datetime.now(timezone.utc), False)
+
+
+@app.get("/api/floor/snapshot", dependencies=[Depends(api_key_check)])
+async def historical_floor(request: Request, at: datetime):
+    return await floor_snapshot(request, utc_time(at), True)
+
+
+@app.get("/api/rooms/{room_id}/history", dependencies=[Depends(api_key_check)])
+async def room_history(request: Request, room_id: str, start: datetime, end: datetime):
+    start, end = utc_time(start), utc_time(end)
+    # A Pittsburgh calendar month of 31 selected dates can include a 25-hour day.
+    zone = ZoneInfo("America/New_York")
+    local_start, local_end = start.astimezone(zone), end.astimezone(zone)
+    calendar_range = (local_start.time() == local_end.time() == datetime.min.time()
+                      and 0 < (local_end.date() - local_start.date()).days <= 31)
+    if not (timedelta(0) < end - start <= HISTORY_LIMIT or calendar_range):
+        raise HTTPException(422, "Choose a positive range of up to 31 days")
+    rows = await read_rows(request, """
+        SELECT s.id AS sensor_id, s.govee_device_id AS sensor_name,
+               s.mapping_status, s.mapping_confidence, s.mapping_source, d.timestamp, d.temperature, d.humidity
+        FROM platform_db.room r
+        LEFT JOIN platform_db.sensor s USING (room_number)
+        LEFT JOIN platform_db.sensor_data d ON d.sensor_id = s.id
+            AND d.timestamp >= %s AND d.timestamp < %s
+        WHERE r.room_number = %s AND r.room_number ~ '^6[0-9]{3}$'
+        ORDER BY s.id, d.timestamp
+    """, (start, end, room_id))
+    if not rows:
+        raise HTTPException(404, "Sixth-floor room not found")
+    sensors = {}
+    for row in rows:
+        sensor_id, name = row.pop("sensor_id"), row.pop("sensor_name")
+        if sensor_id is not None:
+            mapping = {key: row.pop(key) for key in ("mapping_status", "mapping_confidence", "mapping_source")}
+            sensor = sensors.setdefault(sensor_id, {**mapping, "sensor_id": sensor_id, "sensor_name": name,
+                                                    "state": "missing", "readings": []})
+            if row["timestamp"] is not None:
+                sensor["state"] = "available"
+                sensor["readings"].append(row)
+    return {"room_id": room_id, "start": start, "end": end, "bucket_minutes": 15,
+            "units": UNITS, "sensors": list(sensors.values())}

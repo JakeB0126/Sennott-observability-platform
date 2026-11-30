@@ -162,6 +162,21 @@ def backfill_weather(conn):
         tqdm.write(f"Weather unavailable for {len(missing)} hours; outdoor joins remain empty there.")
 
 
+def insert_buckets(conn):
+    """Merge staged samples, preserving existing sensor/bucket keys."""
+    return conn.execute("""
+        INSERT INTO platform_db.sensor_data (sensor_id, timestamp, temperature, humidity)
+        SELECT DISTINCT ON (sensor_id, bucket)
+            sensor_id, bucket, temperature, humidity
+        FROM (
+            SELECT *, to_timestamp(floor(extract(epoch FROM sample_time) / 900) * 900) AS bucket
+            FROM csv_samples
+        ) samples
+        ORDER BY sensor_id, bucket, sample_time DESC, sequence DESC
+        ON CONFLICT (sensor_id, timestamp) DO NOTHING
+    """).rowcount
+
+
 def import_files(conn, files, zone, args):
     """Skip unmatched/invalid files; stage valid samples with per-file rollback."""
     exports = {}
@@ -196,18 +211,9 @@ def import_files(conn, files, zone, args):
             count += file_count
     if not count:
         return 0, 0
-    inserted = conn.execute("""
-        INSERT INTO platform_db.sensor_data (sensor_id, timestamp, temperature, humidity)
-        SELECT DISTINCT ON (sensor_id, bucket)
-            sensor_id, bucket, temperature, humidity
-        FROM (
-            SELECT *, to_timestamp(floor(extract(epoch FROM sample_time) / 900) * 900) AS bucket
-            FROM csv_samples
-        ) samples
-        ORDER BY sensor_id, bucket, sample_time DESC, sequence DESC
-        ON CONFLICT (sensor_id, timestamp) DO NOTHING
-    """).rowcount
-    backfill_weather(conn)
+    inserted = insert_buckets(conn)
+    if not args.indoor_only:
+        backfill_weather(conn)
     return count, inserted
 
 
@@ -218,6 +224,7 @@ def main():
     parser.add_argument("--timezone", default="eastern", choices=("UTC", "America/New_York", "eastern"), help="CSV source timezone (default: eastern)")
     parser.add_argument("--dst-fold", type=int, choices=(0, 1), help="Override automatic fall-back detection: 0 first occurrence, 1 second")
     parser.add_argument("--sensor-map", type=Path, help="JSON mapping export sensor names to names shown in Govee")
+    parser.add_argument("--indoor-only", action="store_true", help="Skip outdoor weather backfill")
     parser.add_argument("--dry-run", action="store_true", help="Validate CSVs without database or API access")
     args = parser.parse_args()
     files = sorted(args.directory.glob("*.csv"))

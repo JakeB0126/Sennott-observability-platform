@@ -65,3 +65,65 @@ curl --fail -H "X-API-Key: $API_KEY" "$BASE_URL/export" -o sensor_data.csv
 Set `BASE_URL` to the public HTTPS address and `API_KEY` in your shell first.
 Temperatures are Fahrenheit, humidity is percent, radiation is W/m², and
 returned timestamps are UTC.
+
+## Room reads
+
+The dashboard uses three authenticated GET routes. All times are ISO 8601
+with an explicit offset. The database connection returns UTC. The room primary
+key is the room number and the sensor primary key is its database integer ID.
+The schema has no floor column. The sixth-floor inventory consists of registered
+four-digit room numbers beginning with 6. Room assignments reflect the database
+inventory at request time. Historical placement changes are not tracked.
+
+- `/api/floor/latest` reads the latest stored bucket per sensor at server time.
+- `/api/floor/snapshot?at=2024-09-17T17:30:00Z` reads the last **completed**
+  bucket per sensor. A 17:15 bucket can contain a sample as late as 17:29:59,
+  so it first becomes eligible at 17:30. Exact sample and arrival times are
+  unavailable. This endpoint reconstructs measurement history from today's database.
+- `/api/rooms/6329/history?start=2024-09-17T00:00:00Z&end=2024-09-18T00:00:00Z`
+  returns buckets whose start is in `[start, end)`, ordered per sensor.
+  A positive range of at most 31 days is required (422), including up to 31 whole Pittsburgh calendar dates across the autumn clock change. An unregistered
+  or out-of-floor room returns 404. Database errors return 503.
+
+Snapshot shape (illustrative values):
+
+```json
+{"as_of":"2024-09-17T17:30:00Z","units":{"temperature":"°F","humidity":"% RH"},"bucket_minutes":15,
+ "rooms":[{"room_id":"6000","sensors":[{"sensor_id":1,"sensor_name":"Example","timestamp":"2024-09-17T17:15:00Z","temperature":70,"humidity":null,"state":"fresh"}]}],
+ "unmapped_sensors":[{"sensor_id":2,"sensor_name":"Unassigned example"}]}
+```
+
+A bucket in the current or immediately previous quarter hour is fresh. Earlier
+buckets are stale. This describes storage cadence. With no eligible row, state is missing and
+timestamp and values are null. Either metric may be null independently.
+Registered rooms without sensors have an empty sensor list. Sensors without a
+room appear separately because their floor is unknown.
+
+History shape (illustrative values):
+
+```json
+{"room_id":"6000","start":"2024-09-17T00:00:00Z","end":"2024-09-18T00:00:00Z","bucket_minutes":15,
+ "units":{"temperature":"°F","humidity":"% RH"},
+ "sensors":[{"sensor_id":1,"sensor_name":"Example","state":"available","readings":[{"timestamp":"2024-09-17T17:15:00Z","temperature":70,"humidity":null}]}]}
+```
+
+An absent bucket is a gap. Empty history returns state `missing` and
+`readings: []` for that sensor. No averaging, interpolation, or carry-forward
+is applied to the history series.
+
+Snapshot, history and diagnostic sensor entries include `mapping_status`,
+`mapping_confidence` and `mapping_source` (nullable). The source identifies
+the registry and corrected manifest by path and digest. The current snapshot
+also returns `last_poll_at` (UTC collection interval) and `reported_online`
+(boolean, or null for an unknown result). These fields describe that poll.
+Historical snapshots omit poll status.
+
+Only the latest response has `review_queue`. The local archive returns
+`{"live_monitoring":false,"issues":[]}`. A recent explicit collector status
+in the current or previous quarter hour enables the queue. Only recently
+polled sensors are considered. Each issue contains `room_id`, `sensor_id`,
+`sensor_name`, `issue`, `type` and nullable `last_reading`. An explicit
+negative connectivity report can create an offline issue. A failed or
+indeterminate status check leaves connectivity unknown. Missing, incomplete
+and stale readings are availability issues. No temperature range is approved.
+Read [the verified inventory and scope](../docs/pass-1.md) for the map join keys.

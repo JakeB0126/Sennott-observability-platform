@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from './AppLayout.jsx';
-import { PrioritiesPage } from '../features/priorities/PrioritiesPage.jsx';
-import { ExplorePage } from '../features/explore/ExplorePage.jsx';
+import { IssueQueue } from '../features/readings/ReadingsPages.jsx';
+import { FloorExplorer } from '../features/floorMap/FloorExplorer.jsx';
 import { StatePanel } from '../components/ui/StatePanel.jsx';
 import { routes } from './routes.js';
 const readPath = () => window.location.pathname.replace(/\/$/, '') || '/';
-export function App() {
+export function App({ PrioritiesPage = IssueQueue, ExplorePage = FloorExplorer }) {
   const [path, setPath] = useState(readPath);
   const [visited, setVisited] = useState(() => [readPath()]);
   const isPriorities = path === '/' || path === routes.priorities;
@@ -22,7 +22,7 @@ export function App() {
   }
   return <AppLayout path={path} onNavigate={navigate}>
     {(isPriorities || visited.some(p => p === '/' || p === routes.priorities)) && <div hidden={!isPriorities}><PrioritiesPage /></div>}
-    {(path === routes.explore || visited.includes(routes.explore)) && <div hidden={path !== routes.explore}><ExplorePage /></div>}
+    {path === routes.explore && <ExplorePage />}
     {!isPriorities && path !== routes.explore && <StatePanel title="This page is not implemented" description="Priorities and Explore are available. Issue Detail is not implemented."><a href={routes.priorities} onClick={navigate}>Return to Priorities</a></StatePanel>}
   </AppLayout>;
 }

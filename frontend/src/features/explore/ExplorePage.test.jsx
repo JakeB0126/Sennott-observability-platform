@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { render, screen, within, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { App } from '../../app/App.jsx';
+import { App } from '../../test/ResearchApp.jsx';
 function show(query=''){window.history.replaceState({},'',`/explore${query}`);return render(<App/>);}
 async function dailyReady(){await screen.findByRole('heading',{name:'Room 6104 · Typical temperature by hour'});}
 async function seasonalReady(){await screen.findByRole('heading',{name:'Room 6104 · Available daily history'});}
