@@ -46,7 +46,6 @@ export function FloorPlan({ rooms, choices, selected, openRoom, ready }) {
     </div>
     <div className={styles.viewport}>
       <svg viewBox="216 41 722 705" style={{'--zoom': zoom}} aria-label="Sennott Square sixth-floor rooms" role="group">
-        <polygon points={geometry.outline} className={styles.outline} />
         {geometry.rooms.map(shape => {
           const room = rooms.get(shape.id);
           const multi = room?.sensors.length > 1;

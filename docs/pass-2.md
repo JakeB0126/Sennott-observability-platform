@@ -27,7 +27,7 @@ The local inputs in `~/Downloads/building-observability/` were:
 The plan digest matches the geometry's declared source. The rendered PDF was
 inspected and all 88 unique numbered label centers were checked against their
 source polygons. The app stores simplified integer-coordinate room polygons,
-the perimeter, numeric IDs and label placements. Room 6135 has a label marker
+numeric IDs and label placements. Individual rooms retain their exterior walls. The December refinement aligns room sides to the PDF wall segments and removes the separate perimeter trace. Room 6106 has a rectangular southwest projection against rooms 6108 and 6110. Room 6135 has a label marker
 at the PDF position because the geometry source flags its polygon as merged
 with surrounding corridors. Its individual boundary remains unverified.
 
@@ -57,3 +57,41 @@ Tokyo still displayed Pittsburgh time and requested UTC boundaries. An isolated
 PostgreSQL database supplied fresh measurements and explicit connectivity
 reports. Production ingestion, current installations and surveyed dimensions
 were not verified.
+
+## Local preview refinement, December 1
+
+Chart dates are inclusive Pittsburgh calendar dates. The panel shows the selected
+sensor’s first and last stored timestamps as dates. This span can contain gaps.
+Last 7 days and Last 30 days end on that sensor’s last available date. Editing
+dates or choosing a shortcut changes the draft. Apply fetches the selected
+range, including across a month boundary. The separate As of control continues
+to determine which observation can appear on the map.
+
+The operator preview reads verified room labels from an optional gitignored
+JSON object in `.env.room-labels` at the checkout root, keyed by room ID. The
+Vite middleware serves one label per request on the local 127.0.0.1 preview,
+requires a same-origin browser request, and disables caching. Public builds
+use the generic label. The internal roster uses the mentor’s labeled plan and
+the user-confirmed identification for 6211. Full names are absent from the
+compiled assets and no roster fields are added to FastAPI.
+
+The 50 device entries in the private deployment registry and 18 explicit
+confirmation rows were compared with the corrected inventory. All 18
+confirmations are already represented. Three registry entries retain documented
+individual-room ambiguity (0F29, 502D and 3310). The [Pass 1 counts](pass-1.md)
+still apply: 28 confirmed and 19 supported histories across 43 sixth-floor
+rooms, six unresolved and 5390 excluded.
+
+The preview proxy reads the local FastAPI service on port 18481. FastAPI reads
+`sennott_pass1` through the private PostgreSQL socket on port 56481. SQL and the
+floor API agree on October 1, 2026 at 16:15 UTC as the newest stored bucket.
+All 54 sensor poll timestamps are null. The October 30 timestamp in the API
+guide is an example. Local checks found no running 15-minute collector or
+Docker daemon. The legacy monitor points to a separate local database,
+`govee` on port 5432, which was unavailable to the read-only check.
+
+Govee returned HTTP 401 during read-only device discovery using the available
+local monitor credential. No device inventory or per-device readings were
+returned. There is no verified successful poll, skipped reading, or collector
+write failure in the preview database. Live ID matching, the two scheduled
+writes, and deployed coverage could not be verified. No history was filled.

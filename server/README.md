@@ -127,3 +127,8 @@ negative connectivity report can create an offline issue. A failed or
 indeterminate status check leaves connectivity unknown. Missing, incomplete
 and stale readings are availability issues. No temperature range is approved.
 Read [the verified inventory and scope](../docs/pass-1.md) for the map join keys.
+
+Each sensor in latest and historical floor responses also includes
+`first_available` and `last_available` (UTC, nullable), the bounds of its
+full stored series for date selection. These metadata fields are independent
+of the as-of cutoff on the displayed measurement.

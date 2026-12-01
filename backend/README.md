@@ -37,3 +37,18 @@ The importer is opt-in and never runs during normal `docker compose up`.
 Devices are matched by the name shown in Govee, stored as `govee_device_id`.
 New devices get integer IDs with no room assigned;
 collection and imports never change room assignments or room metadata.
+
+For an indoor-only preview using an existing local PostgreSQL database, set
+`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_USER`, and `POSTGRES_DB` to the
+same values as FastAPI. The PostgreSQL server controls authentication. A local
+Unix socket can use peer authentication. Put the current building account's
+`GOVEE_API_KEY` in the private `backend/.env`. Run
+`python backend/data_loader.py --indoor-only` for clock-aligned collection, or
+use `--once --indoor-only` from an existing quarter-hour scheduler. Use one
+scheduler per database. A scheduled one-shot reloads the key each invocation.
+
+The bucket log distinguishes new rows, duplicate rows and skipped devices.
+A partial poll stores the usable online readings. A poll with zero usable
+readings exits unsuccessfully in one-shot mode. To verify recovery, compare
+two consecutive scheduled bucket timestamps and inserted counts with
+`platform_db.sensor_data`, then check the matching room and sensor in Explore.

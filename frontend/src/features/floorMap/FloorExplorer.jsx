@@ -12,6 +12,7 @@ const dateRange = instant => ({start: localDate(instant), end: localDate(instant
 
 function RoomPanel({id, room, sensor, choose, close, ready, historical, range, setRange, openHistory}) {
   const dialog = useRef(null);
+  const roster = useRead(window.location.hostname === '127.0.0.1' ? '/internal/room-label/' + id : null);
   useEffect(() => {
     const panel = dialog.current;
     const mobile = window.matchMedia('(max-width: 760px)');
@@ -27,20 +28,20 @@ function RoomPanel({id, room, sensor, choose, close, ready, historical, range, s
   const reported = !historical && sensor?.reported_online != null;
   return <dialog ref={dialog} className={styles.panel} aria-labelledby="room-heading"
     onCancel={e => {e.preventDefault(); close();}} onKeyDown={e => {if (e.key === 'Escape') {e.preventDefault(); close();}}}>
-    <div className={styles.panelHead}><h2 id="room-heading">Room {id}</h2><button onClick={close} aria-label="Close room details">×</button></div>
+    <div className={styles.panelHead}><div><h2 id="room-heading">Room {id}</h2><p className={styles.muted}>{roster.data?.label ?? 'Sixth-floor room'}</p></div><button onClick={close} aria-label="Close room details">×</button></div>
     {!ready ? <p role="status">Room readings unavailable for this selection.</p> :
-      !room?.sensors.length ? <p>No mapped sensor readings for this room.</p> : <>
+      !room?.sensors.length ? <p>No sensor assigned</p> : <>
         {room.sensors.length > 1 ? <label className={styles.field}>Sensor history<select value={sensor.sensor_id} onChange={e => choose(Number(e.target.value))}>
           {room.sensors.map(s => <option value={s.sensor_id} key={s.sensor_id}>Sensor #{s.sensor_id}</option>)}</select></label> :
           <p className={styles.muted}>Sensor #{sensor.sensor_id}</p>}
         <div className={styles.metrics}><div>Temperature<strong>{sensor.temperature ?? '—'} <small>°F</small></strong></div>
           <div>Humidity<strong>{sensor.humidity ?? '—'} <small>% RH</small></strong></div></div>
         <dl className={styles.facts}><dt>Reading time</dt><dd>{stamp(sensor.timestamp)}</dd>
-          <dt>Freshness</dt><dd>{sensor.state}</dd>
+          <dt>Freshness</dt><dd>{sensor.state === 'stale' ? 'Last reading is stale' : sensor.state}</dd>
           <dt>Sensor status</dt><dd>{reported ? (sensor.reported_online ? 'Online' : 'Offline') + ' at '+stamp(sensor.last_poll_at) : 'Unknown'}</dd>
           {sensor.mapping_confidence && <><dt>Mapping confidence</dt><dd>{sensor.mapping_confidence}</dd></>}
         </dl>
-        {historical ? <RoomCharts roomId={id} sensorId={sensor.sensor_id} range={range} setRange={setRange}/> :
+        {historical ? <RoomCharts key={id + '/' + sensor.sensor_id} roomId={id} sensor={sensor} range={range} setRange={setRange}/> :
           <button className={styles.action} onClick={openHistory}>View room history</button>}
       </>}
   </dialog>;
@@ -110,7 +111,7 @@ export function FloorExplorer() {
           <input type="search" aria-label="Search room number" placeholder="Search room number" value={search} onChange={e => setSearch(e.target.value)}/>
           <div className={styles.roomList}>{visibleIds.map(id => {
             const room = rooms.get(id), s = displayedSensor(room, choices[id]);
-            const label = !data ? (result.error ? 'Read failed' : url ? 'Awaiting data' : 'Select a time') : !room?.sensors.length ? 'No mapped sensor' :
+            const label = !data ? (result.error ? 'Read failed' : url ? 'Awaiting data' : 'Select a time') : !room?.sensors.length ? 'No sensor assigned' :
               room.sensors.length > 1 ? room.sensors.length+' sensor histories' : readingState(s);
             return <button key={id} aria-label={'Room '+id+' · '+label} aria-pressed={selected === id} onClick={e => openRoom(id,e.currentTarget)}>
               <strong>{id}</strong><span>{label}{!planIds.includes(id) && ' · No outline'}</span><b aria-hidden="true">›</b></button>;

@@ -1,8 +1,10 @@
 """Discover Govee sensors and fetch their current readings."""
 
 import json
+import logging
 import uuid
 from concurrent.futures import ThreadPoolExecutor, as_completed
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 API_ROOT = "https://openapi.api.govee.com/router/api/v1"
@@ -21,7 +23,7 @@ def api_request(api_key, path, payload=None):
     with urlopen(request, timeout=20) as response:
         result = json.load(response)
     if result.get("code") != 200:
-        raise RuntimeError(result.get("message") or result.get("msg") or result)
+        raise RuntimeError(f"Govee returned API code {result.get('code')} for {path}")
     return result
 
 
@@ -63,7 +65,9 @@ def poll_all(api_key, sensors):
             sensor = jobs[job]
             try:
                 reading = job.result()
-            except Exception:
+            except Exception as exc:
+                reason = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
+                logging.getLogger(__name__).warning("Device state request failed (%s)", reason)
                 reading = {
                     "sensor_id": sensor["device"],
                     "sensor_name": sensor.get("deviceName") or sensor["device"],

@@ -260,6 +260,8 @@ async def floor_snapshot(request, at, historical):
     rows = await read_rows(request, """
         SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
                s.mapping_status, s.mapping_confidence, s.mapping_source,
+               (SELECT min(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS first_available,
+               (SELECT max(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS last_available,
                s.last_poll_at, s.reported_online, d.timestamp, d.temperature, d.humidity
         FROM platform_db.room r
         LEFT JOIN platform_db.sensor s USING (room_number)

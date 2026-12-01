@@ -37,7 +37,7 @@ def connect():
         host=os.getenv("POSTGRES_HOST", "localhost"),
         port=os.getenv("POSTGRES_PORT", "5432"),
         user=os.environ["POSTGRES_USER"],
-        password=os.environ["POSTGRES_PASSWORD"],
+        password=os.getenv("POSTGRES_PASSWORD"),
         dbname=os.environ["POSTGRES_DB"],
         connect_timeout=10,
         options="-c timezone=UTC",
@@ -67,11 +67,12 @@ def register_sensor(conn, device_name):
 
 def store_sensors(conn, sensors, readings, timestamp):
     """Register devices and store online readings, preserving room assignments."""
-    saved = 0
+    inserted = 0
+    duplicates = 0
     with conn.transaction():
         for sensor in sensors:
             device_id = sensor["device"]
-            sensor_id = register_sensor(conn, sensor["deviceName"])
+            sensor_id = register_sensor(conn, sensor.get("deviceName") or device_id)
             reading = readings.get(device_id)
             conn.execute("""
                 UPDATE platform_db.sensor SET last_poll_at=%s, reported_online=%s
@@ -84,15 +85,16 @@ def store_sensors(conn, sensors, readings, timestamp):
             humidity = number(reading["humidity"])
             if temperature is None and humidity is None:
                 continue
-            conn.execute(
+            result = conn.execute(
                 """INSERT INTO platform_db.sensor_data
                    (sensor_id, timestamp, temperature, humidity)
                    VALUES (%s, %s, %s, %s)
                    ON CONFLICT (sensor_id, timestamp) DO NOTHING""",
                 (sensor_id, timestamp, temperature, humidity),
             )
-            saved += 1
-    return saved
+            inserted += result.rowcount
+            duplicates += 1 - result.rowcount
+    return inserted, duplicates
 
 
 def weather_rows(payload, now):
@@ -149,6 +151,7 @@ def init():
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--once", action="store_true", help="Pull once and exit")
+    parser.add_argument("--indoor-only", action="store_true", help="Collect Govee sensors without weather")
     parser.add_argument("--init-db", action="store_true", help="Create tables in a fresh database first")
     parser.add_argument("--interval", type=int, default=900, help="Clock-aligned poll interval in seconds (default: 900)")
     args = parser.parse_args()
@@ -156,13 +159,13 @@ def init():
         parser.error("--interval must be positive")
     load_dotenv(ROOT / "database" / ".env")
     load_dotenv(ROOT / "backend" / ".env")
-    missing = [key for key in (
-        "POSTGRES_USER", "POSTGRES_PASSWORD", "POSTGRES_DB", "GOVEE_API_KEY",
-        "BUILDING_LATITUDE", "BUILDING_LONGITUDE",
-    ) if not os.getenv(key)]
+    required = ["POSTGRES_USER", "POSTGRES_DB", "GOVEE_API_KEY"]
+    coordinates = [] if args.indoor_only else [("BUILDING_LATITUDE", 90), ("BUILDING_LONGITUDE", 180)]
+    required.extend(key for key, _ in coordinates)
+    missing = [key for key in required if not os.getenv(key)]
     if missing:
         parser.error("Missing configuration: " + ", ".join(missing))
-    for key, limit in (("BUILDING_LATITUDE", 90), ("BUILDING_LONGITUDE", 180)):
+    for key, limit in coordinates:
         try:
             value = float(os.environ[key])
         except ValueError:
@@ -177,7 +180,7 @@ def init():
     return args, api_key
 
 
-def event_loop(api_key, interval=900, once=False):
+def event_loop(api_key, interval=900, once=False, indoor_only=False):
     """Collect immediately, then wait for clock boundaries; fetch weather hourly."""
     last_weather_hour = None
     while True:
@@ -190,16 +193,19 @@ def event_loop(api_key, interval=900, once=False):
                 raise RuntimeError("Govee returned no temperature/humidity sensors")
             readings = poll_all(api_key, sensors)
             with connect() as conn:
-                saved = store_sensors(conn, sensors, readings, timestamp)
-            LOG.info("Govee: stored %d readings from %d sensors", saved, len(sensors))
-            if saved < len(sensors):
-                LOG.warning("Skipped %d offline, failed, or empty readings", len(sensors) - saved)
+                inserted, duplicates = store_sensors(conn, sensors, readings, timestamp)
+            skipped = len(sensors) - inserted - duplicates
+            LOG.info("Govee bucket %s: %d discovered, %d inserted, %d already stored, %d skipped",
+                     timestamp.isoformat(), len(sensors), inserted, duplicates, skipped)
+            if skipped == len(sensors):
+                LOG.warning("No online sensor returned a usable measurement")
+                failed = True
         except Exception:
             LOG.exception("Govee collection failed")
             failed = True
 
         hour = now.replace(minute=0, second=0, microsecond=0)
-        if hour != last_weather_hour:
+        if not indoor_only and hour != last_weather_hour:
             try:
                 rows = fetch_weather(now)
                 with connect() as conn:
@@ -217,7 +223,7 @@ def event_loop(api_key, interval=900, once=False):
 def main():
     """Initialize the fetcher, then start its collection loop."""
     args, api_key = init()
-    return event_loop(api_key, interval=args.interval, once=args.once)
+    return event_loop(api_key, interval=args.interval, once=args.once, indoor_only=args.indoor_only)
 
 
 if __name__ == "__main__":

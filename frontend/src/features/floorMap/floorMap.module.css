@@ -24,7 +24,6 @@
 .zoom output { font-size:13px; min-width:36px; text-align:center; }
 .viewport { background:#fafbfa; overflow:auto; height:clamp(570px,80vh,840px); }
 .viewport svg { display:block; margin:auto; width:calc(min(100%,clamp(570px,80vh,840px)) * var(--zoom)); }
-.outline { fill:#fff; stroke:#7f918d; stroke-width:1.6; }
 .shape { cursor:pointer; fill:#dfebf2; color:#263e4a; outline:none; }
 .shape polygon, .shape rect { stroke:#7b9199; stroke-width:1; stroke-linejoin:round; }
 .shape[data-state="Pending"] { fill:#fff; color:#48534e; }
@@ -82,3 +81,5 @@
   .heading h1 { font-size:30px; }
   .roomList { max-height:320px; }
 }
+.rangeActions { display:flex; gap:6px; flex-wrap:wrap; }
+.rangeActions button[type="submit"] { background:var(--color-teal); color:white; margin-left:auto; }

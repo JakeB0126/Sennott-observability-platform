@@ -1,5 +1,6 @@
 import process from 'node:process';
 import { defineConfig } from 'vitest/config';
+import { internalRoomLabels } from './internalRoomLabels.js';
 import react from '@vitejs/plugin-react';
 
 // Only dashboard reads receive the backend credential, including in preview.
@@ -17,7 +18,7 @@ const proxy = {
 };
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), internalRoomLabels()],
   server: { proxy },
   preview: { proxy },
   test: {

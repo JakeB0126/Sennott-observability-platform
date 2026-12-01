@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useRead } from '../readings/useRead.js';
 import { RequestState } from '../readings/ReadingsPages.jsx';
-import { instants, stamp } from '../readings/pittsburghTime.js';
+import { instants, localDate, stamp } from '../readings/pittsburghTime.js';
 import styles from './floorMap.module.css';
 
 const day = 86400000;
@@ -46,6 +46,7 @@ function Series({url, sensorId, start, end}) {
   if (!result.data) return <RequestState result={result} retry={() => refresh(n => n+1)} />;
   const history = result.data;
   const series = history.sensors.find(s => s.sensor_id === sensorId);
+  if (!series?.readings.length) return <p role="status">No readings in this range for sensor #{sensorId}.</p>;
   return <div className={styles.charts}>
     <Chart history={history} series={series} field="temperature" title="Temperature" unit="°F"/>
     <Chart history={history} series={series} field="humidity" title="Humidity" unit="% RH"/>
@@ -57,17 +58,37 @@ function Series({url, sensorId, start, end}) {
   </div>;
 }
 
-export function RoomCharts({roomId, sensorId, range, setRange}) {
-  const {start, end} = range;
-  const duration = Date.parse(end) - Date.parse(start);
-  const valid = duration >= 0 && duration < 31 * day;
-  const after = valid ? new Date(Date.parse(end) + day).toISOString().slice(0,10) : null;
-  const url = valid && '/api/rooms/'+roomId+'/history?' + new URLSearchParams({
-    start: instants(start+'T00:00')[0], end: instants(after+'T00:00')[0],
+function shiftDate(date, days) {
+  return new Date(Date.parse(date) + days * day).toISOString().slice(0,10);
+}
+
+export function RoomCharts({roomId, sensor, range, setRange}) {
+  const [draft, setDraft] = useState(range);
+  const duration = Date.parse(draft.end) - Date.parse(draft.start);
+  const first = sensor.first_available && localDate(sensor.first_available);
+  const last = sensor.last_available && localDate(sensor.last_available);
+  const error = !draft.start || !draft.end ? 'Enter a start and end date.' :
+    duration < 0 ? 'End must be on or after Start.' :
+    duration >= 31 * day ? 'Choose at most 31 consecutive days.' : '';
+  const url = '/api/rooms/'+roomId+'/history?' + new URLSearchParams({
+    start: instants(range.start+'T00:00')[0], end: instants(shiftDate(range.end,1)+'T00:00')[0],
   });
-  return <section className={styles.history}><h3>Date range</h3><div className={styles.dates}>
-    <label>First date<input type="date" value={start} onChange={e => setRange({...range, start: e.target.value})}/></label>
-    <label>Last date<input type="date" value={end} onChange={e => setRange({...range, end: e.target.value})}/></label></div>
-    {valid ? <Series url={url} sensorId={sensorId} start={start} end={end}/> : <p role="status">Select 1–31 consecutive dates.</p>}
+  return <section className={styles.history}><h3>Date range</h3>
+    <p>Up to 31 consecutive days. Dates can cross month boundaries.</p>
+    <p className={styles.muted}>{first && last ? 'Available span: '+first+' through '+last+' (Pittsburgh).' : 'No known coverage for this sensor.'}</p>
+    <form className={styles.history} onSubmit={e => { e.preventDefault(); if (!error) setRange({...draft}); }}>
+      <div className={styles.dates}>
+        <label>Start<input type="date" value={draft.start} onChange={e => setDraft({...draft,start:e.target.value})}/></label>
+        <label>End<input type="date" value={draft.end} onChange={e => setDraft({...draft,end:e.target.value})}/></label>
+      </div>
+      <div className={styles.rangeActions}>{[7,30].map(days =>
+        <button type="button" className={styles.action} key={days} disabled={!last}
+          onClick={() => setDraft({start:shiftDate(last,1-days),end:last})}>Last {days} days</button>)}
+        <button className={styles.action} type="submit" disabled={!!error}>Apply</button>
+      </div>
+      {error && <p role="status">{error}</p>}
+    </form>
+    <p className={styles.muted}>Showing {range.start} through {range.end}</p>
+    <Series url={url} sensorId={sensor.sensor_id} start={range.start} end={range.end}/>
   </section>;
 }
