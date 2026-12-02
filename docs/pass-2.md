@@ -82,16 +82,74 @@ individual-room ambiguity (0F29, 502D and 3310). The [Pass 1 counts](pass-1.md)
 still apply: 28 confirmed and 19 supported histories across 43 sixth-floor
 rooms, six unresolved and 5390 excluded.
 
-The preview proxy reads the local FastAPI service on port 18481. FastAPI reads
+Before live collection was restored on December 1, the preview proxy read the local FastAPI service on port 18481. FastAPI read
 `sennott_pass1` through the private PostgreSQL socket on port 56481. SQL and the
-floor API agree on October 1, 2026 at 16:15 UTC as the newest stored bucket.
-All 54 sensor poll timestamps are null. The October 30 timestamp in the API
+floor API agreed on October 1, 2026 at 16:15 UTC as the newest stored bucket.
+At that point all 54 sensor poll timestamps were null. The October 30 timestamp in the API
 guide is an example. Local checks found no running 15-minute collector or
 Docker daemon. The legacy monitor points to a separate local database,
 `govee` on port 5432, which was unavailable to the read-only check.
 
 Govee returned HTTP 401 during read-only device discovery using the available
 local monitor credential. No device inventory or per-device readings were
-returned. There is no verified successful poll, skipped reading, or collector
-write failure in the preview database. Live ID matching, the two scheduled
-writes, and deployed coverage could not be verified. No history was filled.
+returned. That credential check stopped at device discovery. The archive gap remains intact.
+
+## Local live collection and room directory
+
+The building account credential in the ignored `backend/.env` authenticated on
+December 1. Discovery listed 59 devices with temperature or humidity capabilities.
+The first poll stored 18 readings. Seventeen matched registry sensor IDs in 16
+sixth-floor rooms. Room 6329 returned separate values for sensors 29 and 30.
+Sensor 47 (0F29) is the eighteenth reporting device. The corrected registry
+supports its area but leaves its individual room unresolved.
+
+On this Mac, PostgreSQL 16 keeps the original cluster in
+`~/Library/Application Support/Sennott Observatory/postgres`. The private
+socket in the parent directory listens on port 56481 for database
+`sennott_pass1`. The local FastAPI preview can also use its previous socket.
+The per-user LaunchAgents `local.sennott.preview-postgres` and
+`local.sennott.preview-collector` are installed in `~/Library/LaunchAgents`.
+The collector loads its project credential each invocation, runs once at login
+and at minutes 0, 15, 30 and 45 while the Mac is awake and the user is logged in.
+Its `collector.log` in the Application Support directory records the UTC bucket,
+discovered, inserted, duplicate and skipped counts. A missed interval stays
+a gap. The deployed system was not accessed.
+
+The internal panel directory contains 84 room names or uses checked against
+the labeled plan, project records or user confirmation. Four plan IDs (6091,
+6409, 6411 and 6511) show only their number in the panel heading, as requested.
+Shared suite labels describe the suite. A room with conflicting occupant evidence
+uses its supported function. Directory text lives in the private local roster
+and has no effect on the sensor mapping or on whether a reading is available.
+
+An open Latest or Priorities page refreshes one minute after each quarter-hour
+boundary to allow collection to finish. Returning to a visible tab also refreshes
+the live view. Historical mode retains the selected snapshot and date range.
+
+The December 1 automatic polls stored 18 rows each at 18:15 and 18:30 UTC.
+Including the initial 18:00 UTC bucket, SQL returned 54 new observations.
+All 51 mapped observations matched the room-history API by sensor ID, room,
+timestamp, temperature and humidity, and the latest endpoint matched the last
+bucket. PostgreSQL had zero off-grid sensor timestamps across its entire
+history. On the last poll Govee explicitly reported 18 devices online and 41
+offline. Six discovered names were absent from the corrected registry. None
+was assigned a room. One carries an explicit fifth-floor prefix and is excluded
+from floor diagnostics; the other five remain available for mapping review.
+
+### Azure-backed local preview
+
+Set `SENNOTT_AZURE_IDENTITY` to the path of the operator’s SSH identity when
+starting local FastAPI. The SSH agent must have that identity unlocked. Latest,
+snapshot and room-history requests then query the Azure VM’s
+`observability_t13` PostgreSQL database over authenticated SSH. The reads use
+the VM's existing container-local PostgreSQL login, a read-only session and a
+statement timeout. No database port is published. Leave this variable unset
+for the original local-only API configuration.
+
+The local registry supplies the reviewed room assignments and stable dashboard
+sensor IDs. The join uses the full Govee device name. All observation values
+and availability dates on these routes come from Azure in this mode. A lost
+connection returns an error. The local archive and legacy routes remain
+available in the local database. The hosted schema does not record explicit
+connectivity reports, so a fresh Azure reading is shown with unknown sensor
+status. The preview is a reader and requires no additional Govee poller.

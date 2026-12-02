@@ -3,7 +3,7 @@
 Python 3.10: Sensor data pull (Govee Cloud API) every 15 minutes, Outdoor data (Open-Meteo) hourly.
 
 The fetcher collects immediately on startup, then at `:00`, `:15`, `:30`, and
-`:45`. Sensor timestamps are floored to their 15-minute bucket.
+`:45`. Sensor timestamps are floored to their 15-minute bucket even if a custom polling interval is used.
 `--once` collects once and exits. It does not expose an HTTP endpoint.
 
 `backend/.env`: Govee key and building coordinates.
@@ -52,3 +52,22 @@ A partial poll stores the usable online readings. A poll with zero usable
 readings exits unsuccessfully in one-shot mode. To verify recovery, compare
 two consecutive scheduled bucket timestamps and inserted counts with
 `platform_db.sensor_data`, then check the matching room and sensor in Explore.
+
+To inspect the last two hours of indoor history in the database used by
+FastAPI, run this read-only query. The timestamps identify bucket starts.
+A missing quarter hour produces no row.
+
+```sql
+SELECT d.timestamp AT TIME ZONE 'UTC' AS bucket_utc,
+       count(*) AS stored_sensor_readings,
+       count(*) FILTER (WHERE s.room_number ~ '^6[0-9]{3}$') AS mapped_readings,
+       count(DISTINCT s.room_number) FILTER (WHERE s.room_number ~ '^6[0-9]{3}$') AS sixth_floor_rooms
+FROM platform_db.sensor_data AS d
+JOIN platform_db.sensor AS s ON s.id = d.sensor_id
+WHERE d.timestamp >= now() - interval '2 hours'
+GROUP BY d.timestamp
+ORDER BY d.timestamp DESC;
+```
+
+For this Mac’s login jobs and persistent database location, see the
+[local collection handoff](../docs/pass-2.md#local-live-collection-and-room-directory).

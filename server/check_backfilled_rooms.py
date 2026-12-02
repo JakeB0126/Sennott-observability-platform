@@ -31,7 +31,9 @@ class BackfilledRoomTests(unittest.TestCase):
         self.assertEqual(locations["H5100_3986-Matt_Off"], ("6205", "medium"))
         self.assertEqual(locations["H5100_4F2B-6419"], ("6419", "medium"))
         diagnostic_names = {s["sensor_name"] for s in snapshot["unmapped_sensors"]}
-        self.assertEqual(len(diagnostic_names), 6)
+        archive_diagnostics = [s for s in snapshot["unmapped_sensors"] if s["mapping_source"]]
+        self.assertEqual(len(archive_diagnostics), 6)
+        self.assertFalse(any(name.upper().startswith(("F5_", "F5-")) for name in diagnostic_names))
         self.assertNotIn("5390", diagnostic_names | locations.keys())
         with self.assertRaises(HTTPError) as raised:
             read("/api/rooms/5390/history", start="2024-09-17T00:00:00Z", end="2024-09-18T00:00:00Z")

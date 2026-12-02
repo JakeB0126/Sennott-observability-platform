@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import geometry from './geometry.json';
-import { useRead } from '../readings/useRead.js';
+import { useLiveRefresh, useRead } from '../readings/useRead.js';
 import { RequestState } from '../readings/ReadingsPages.jsx';
 import { instants, localDate, stamp, wallTime } from '../readings/pittsburghTime.js';
 import { FloorPlan, displayedSensor, readingState } from './FloorPlan.jsx';
@@ -12,7 +12,14 @@ const dateRange = instant => ({start: localDate(instant), end: localDate(instant
 
 function RoomPanel({id, room, sensor, choose, close, ready, historical, range, setRange, openHistory}) {
   const dialog = useRef(null);
-  const roster = useRead(window.location.hostname === '127.0.0.1' ? '/internal/room-label/' + id : null);
+  const internalPreview = window.location.hostname === '127.0.0.1';
+  const roster = useRead(internalPreview ? '/internal/room-label/' + id : null);
+  let description = 'Sixth-floor room';
+  if (internalPreview) {
+    if (roster.error) description = 'Room directory unavailable';
+    else if (!roster.data) description = 'Loading room details…';
+    else description = roster.data.label;
+  }
   useEffect(() => {
     const panel = dialog.current;
     const mobile = window.matchMedia('(max-width: 760px)');
@@ -28,7 +35,7 @@ function RoomPanel({id, room, sensor, choose, close, ready, historical, range, s
   const reported = !historical && sensor?.reported_online != null;
   return <dialog ref={dialog} className={styles.panel} aria-labelledby="room-heading"
     onCancel={e => {e.preventDefault(); close();}} onKeyDown={e => {if (e.key === 'Escape') {e.preventDefault(); close();}}}>
-    <div className={styles.panelHead}><div><h2 id="room-heading">Room {id}</h2><p className={styles.muted}>{roster.data?.label ?? 'Sixth-floor room'}</p></div><button onClick={close} aria-label="Close room details">×</button></div>
+    <div className={styles.panelHead}><div><h2 id="room-heading">Room {id}</h2>{description && <p className={styles.muted}>{description}</p>}</div><button onClick={close} aria-label="Close room details">×</button></div>
     {!ready ? <p role="status">Room readings unavailable for this selection.</p> :
       !room?.sensors.length ? <p>No sensor assigned</p> : <>
         {room.sensors.length > 1 ? <label className={styles.field}>Sensor history<select value={sensor.sensor_id} onChange={e => choose(Number(e.target.value))}>
@@ -51,7 +58,7 @@ export function FloorExplorer() {
   const [openedAt] = useState(() => Date.now());
   const [historical, setHistorical] = useState(false);
   const [at, setAt] = useState(''), [fold, setFold] = useState(0);
-  const [revision, refresh] = useState(0);
+  const [revision, refresh] = useLiveRefresh(!historical);
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState(null), [choices, setChoices] = useState({});
   const [range, setRange] = useState(() => dateRange(openedAt));
@@ -96,8 +103,8 @@ export function FloorExplorer() {
     <div className={styles.toolbar}>
       {historical && <><label className={styles.field}>As of (Pittsburgh)<input type="datetime-local" value={at} onChange={e => {setAt(e.target.value);setFold(0);}}/></label>
         {instants(at).length === 2 && <label className={styles.field}>Repeated hour<select value={fold} onChange={e => setFold(Number(e.target.value))}><option value={0}>First · EDT</option><option value={1}>Second · EST</option></select></label>}</>}
-      <div className={styles.context}>{!historical && data && !data.review_queue?.live_monitoring && <strong>Live monitoring unavailable</strong>}
-        <span>{historical ? 'Historical snapshot' : 'Latest stored reading'}{data ? ' · '+stamp(historical ? data.as_of : newest) : ''}</span></div>
+      <div className={styles.context}>{!historical && data && !data.review_queue?.live_monitoring && !data.recent_readings && <strong>Live monitoring unavailable</strong>}
+        <span>{data?.reading_source === 'observability_t13' && 'Azure · '}{historical ? 'Historical snapshot' : 'Latest stored reading'}{data ? ' · '+stamp(historical ? data.as_of : newest) : ''}</span></div>
       <button className={styles.action} onClick={() => refresh(n => n+1)}>Refresh</button>
     </div>
     {historical && !instant ? <p role="status">Choose a valid Pittsburgh date and time.</p> :

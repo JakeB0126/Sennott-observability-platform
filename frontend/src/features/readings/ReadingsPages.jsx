@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Button } from '../../components/ui/Button.jsx';
 import { stamp } from './pittsburghTime.js';
-import { useRead } from './useRead.js';
+import { useLiveRefresh, useRead } from './useRead.js';
 import { FilterSelect } from '../../components/ui/FilterSelect.jsx';
 import { SearchInput } from '../../components/ui/SearchInput.jsx';
 import { StatePanel } from '../../components/ui/StatePanel.jsx';
@@ -23,7 +23,7 @@ function Table({ label, columns, children }) {
 }
 
 export function IssueQueue() {
-  const [revision, refresh] = useState(0);
+  const [revision, refresh] = useLiveRefresh();
   const [search, setSearch] = useState('');
   const [type, setType] = useState('all');
   const result = useRead(latest, revision);
@@ -38,7 +38,7 @@ export function IssueQueue() {
     <section className={styles.queue} aria-labelledby="queue-heading">
       <div className={styles.queueHeading}><h2 id="queue-heading">Review queue</h2>{queue?.live_monitoring && <p role="status">{rows.length} of {queue.issues.length} issues</p>}</div>
       {!result.data ? <RequestState result={result} retry={() => refresh(n => n + 1)} /> :
-        !queue?.live_monitoring ? <StatePanel title="Live monitoring unavailable" description="No recent collector status is available for mapped sixth-floor sensors. Explore shows the stored readings." /> : <>
+        !queue?.live_monitoring ? <StatePanel title={result.data.recent_readings ? "Sensor status unavailable" : "Live monitoring unavailable"} description={result.data.recent_readings ? "Explore has recent Azure readings. The hosted collector does not supply the connectivity status used by this queue." : "No recent collector status is available for mapped sixth-floor sensors. Explore shows the stored readings."} /> : <>
           <div className={styles.filters} role="search" aria-label="Filter review queue">
             <div className={styles.searchField}><SearchInput id="issue-search" label="Search by room or sensor" value={search} onChange={e => setSearch(e.target.value)} /></div>
             <div className={styles.typeField}><FilterSelect id="issue-type" label="Issue type" value={type} onChange={e => setType(e.target.value)}

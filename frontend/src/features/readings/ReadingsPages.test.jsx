@@ -1,7 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, renderHook, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../../app/App.jsx';
+import { useLiveRefresh } from './useRead.js';
 import { instants } from './pittsburghTime.js';
 
 afterEach(() => vi.unstubAllGlobals());
@@ -41,4 +42,24 @@ it('filters only backend issues by type and room', async () => {
 it('validates skipped and repeated Pittsburgh times independently of browser zone', () => {
   expect(instants('2026-03-08T02:15')).toEqual([]);
   expect(instants('2026-11-01T01:15')).toEqual(['2026-11-01T05:15:00.000Z','2026-11-01T06:15:00.000Z']);
+});
+
+it('refreshes a live view after each collection boundary and stops in historical mode', () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date('2026-12-01T18:14:30Z'));
+  const view = renderHook(({ live }) => useLiveRefresh(live), { initialProps: { live: true } });
+  try {
+    act(() => vi.advanceTimersByTime(89_999));
+    expect(view.result.current[0]).toBe(0);
+    act(() => vi.advanceTimersByTime(1));
+    expect(view.result.current[0]).toBe(1);
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    expect(view.result.current[0]).toBe(2);
+    view.rerender({ live: false });
+    act(() => vi.advanceTimersByTime(15 * 60_000));
+    expect(view.result.current[0]).toBe(2);
+  } finally {
+    view.unmount();
+    vi.useRealTimers();
+  }
 });

@@ -22,6 +22,28 @@ API_KEY = os.getenv("API_KEY", "")
 EXPORT_LOCK = Lock()
 
 
+AZURE_PREVIEW = bool(os.getenv("SENNOTT_AZURE_IDENTITY"))
+if AZURE_PREVIEW:
+    if __package__:
+        from . import azure_readings
+    else:
+        import azure_readings
+
+
+async def mapped_rooms(request, room_id=None):
+    statement = """
+        SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
+               s.mapping_status, s.mapping_confidence, s.mapping_source
+        FROM platform_db.room r LEFT JOIN platform_db.sensor s USING (room_number)
+        WHERE r.room_number ~ '^6[0-9]{3}$'
+    """
+    params = ()
+    if room_id is not None:
+        statement += " AND r.room_number = %s"
+        params = (room_id,)
+    return await read_rows(request, statement + " ORDER BY r.room_number, s.id", params)
+
+
 class ExportDownload(FileResponse):
     """Remove the export and release its slot, including on disconnect."""
 
@@ -257,21 +279,24 @@ def review_queue(rooms, bucket, at):
 async def floor_snapshot(request, at, historical):
     bucket = at.replace(minute=at.minute // 15 * 15, second=0, microsecond=0)
     cutoff = bucket - BUCKET if historical else at
-    rows = await read_rows(request, """
-        SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
-               s.mapping_status, s.mapping_confidence, s.mapping_source,
-               (SELECT min(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS first_available,
-               (SELECT max(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS last_available,
-               s.last_poll_at, s.reported_online, d.timestamp, d.temperature, d.humidity
-        FROM platform_db.room r
-        LEFT JOIN platform_db.sensor s USING (room_number)
-        LEFT JOIN LATERAL (
-            SELECT timestamp, temperature, humidity FROM platform_db.sensor_data
-            WHERE sensor_id = s.id AND timestamp <= %s ORDER BY timestamp DESC LIMIT 1
-        ) d ON true
-        WHERE r.room_number ~ '^6[0-9]{3}$'
-        ORDER BY r.room_number, s.id
-    """, (cutoff,))
+    if AZURE_PREVIEW:
+        rows = await azure_readings.snapshot(await mapped_rooms(request), cutoff)
+    else:
+        rows = await read_rows(request, """
+            SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
+                   s.mapping_status, s.mapping_confidence, s.mapping_source,
+                   (SELECT min(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS first_available,
+                   (SELECT max(h.timestamp) FROM platform_db.sensor_data h WHERE h.sensor_id = s.id) AS last_available,
+                   s.last_poll_at, s.reported_online, d.timestamp, d.temperature, d.humidity
+            FROM platform_db.room r
+            LEFT JOIN platform_db.sensor s USING (room_number)
+            LEFT JOIN LATERAL (
+                SELECT timestamp, temperature, humidity FROM platform_db.sensor_data
+                WHERE sensor_id = s.id AND timestamp <= %s ORDER BY timestamp DESC LIMIT 1
+            ) d ON true
+            WHERE r.room_number ~ '^6[0-9]{3}$'
+            ORDER BY r.room_number, s.id
+        """, (cutoff,))
     rooms = {}
     for row in rows:
         room_id = row.pop("room_id")
@@ -287,12 +312,17 @@ async def floor_snapshot(request, at, historical):
     unmapped = await read_rows(request, """
         SELECT id AS sensor_id, govee_device_id AS sensor_name, mapping_status,
                mapping_confidence, mapping_source FROM platform_db.sensor
-        WHERE room_number IS NULL ORDER BY id
+        WHERE room_number IS NULL AND govee_device_id !~* '^F5[_-]'
+        ORDER BY id
     """)
     response = {"as_of": at, "units": UNITS, "bucket_minutes": 15,
             "rooms": list(rooms.values()), "unmapped_sensors": unmapped}
     if not historical:
         response["review_queue"] = review_queue(rooms.values(), bucket, at)
+    if AZURE_PREVIEW:
+        response["reading_source"] = "observability_t13"
+        response["recent_readings"] = any(sensor["state"] == "fresh"
+            for room in rooms.values() for sensor in room["sensors"])
     return response
 
 
@@ -316,16 +346,19 @@ async def room_history(request: Request, room_id: str, start: datetime, end: dat
                       and 0 < (local_end.date() - local_start.date()).days <= 31)
     if not (timedelta(0) < end - start <= HISTORY_LIMIT or calendar_range):
         raise HTTPException(422, "Choose a positive range of up to 31 days")
-    rows = await read_rows(request, """
-        SELECT s.id AS sensor_id, s.govee_device_id AS sensor_name,
-               s.mapping_status, s.mapping_confidence, s.mapping_source, d.timestamp, d.temperature, d.humidity
-        FROM platform_db.room r
-        LEFT JOIN platform_db.sensor s USING (room_number)
-        LEFT JOIN platform_db.sensor_data d ON d.sensor_id = s.id
-            AND d.timestamp >= %s AND d.timestamp < %s
-        WHERE r.room_number = %s AND r.room_number ~ '^6[0-9]{3}$'
-        ORDER BY s.id, d.timestamp
-    """, (start, end, room_id))
+    if AZURE_PREVIEW:
+        rows = await azure_readings.history(await mapped_rooms(request, room_id), start, end)
+    else:
+        rows = await read_rows(request, """
+            SELECT s.id AS sensor_id, s.govee_device_id AS sensor_name,
+                   s.mapping_status, s.mapping_confidence, s.mapping_source, d.timestamp, d.temperature, d.humidity
+            FROM platform_db.room r
+            LEFT JOIN platform_db.sensor s USING (room_number)
+            LEFT JOIN platform_db.sensor_data d ON d.sensor_id = s.id
+                AND d.timestamp >= %s AND d.timestamp < %s
+            WHERE r.room_number = %s AND r.room_number ~ '^6[0-9]{3}$'
+            ORDER BY s.id, d.timestamp
+        """, (start, end, room_id))
     if not rows:
         raise HTTPException(404, "Sixth-floor room not found")
     sensors = {}

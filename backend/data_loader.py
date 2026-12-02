@@ -185,7 +185,7 @@ def event_loop(api_key, interval=900, once=False, indoor_only=False):
     last_weather_hour = None
     while True:
         now = datetime.now(timezone.utc)
-        timestamp = datetime.fromtimestamp(now.timestamp() // interval * interval, timezone.utc)
+        timestamp = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
         failed = False
         try:
             sensors = discover_sensors(api_key)

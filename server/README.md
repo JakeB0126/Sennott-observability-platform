@@ -97,7 +97,7 @@ A bucket in the current or immediately previous quarter hour is fresh. Earlier
 buckets are stale. This describes storage cadence. With no eligible row, state is missing and
 timestamp and values are null. Either metric may be null independently.
 Registered rooms without sensors have an empty sensor list. Sensors without a
-room appear separately because their floor is unknown.
+room appear separately for mapping review. Devices explicitly marked with a fifth-floor prefix (F5 followed by an underscore or hyphen) are omitted from sixth-floor diagnostics.
 
 History shape (illustrative values):
 
@@ -118,7 +118,7 @@ also returns `last_poll_at` (UTC collection interval) and `reported_online`
 (boolean, or null for an unknown result). These fields describe that poll.
 Historical snapshots omit poll status.
 
-Only the latest response has `review_queue`. The local archive returns
+Only the latest response has `review_queue`. An archive-only database returns
 `{"live_monitoring":false,"issues":[]}`. A recent explicit collector status
 in the current or previous quarter hour enables the queue. Only recently
 polled sensors are considered. Each issue contains `room_id`, `sensor_id`,
