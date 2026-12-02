@@ -19,15 +19,16 @@ export function segments(readings, field, minutes) {
   return lines;
 }
 
-function Chart({ history, series, field, title, unit }) {
+function Chart({ history, series, field, title, unit, estimates = [] }) {
   const lines = segments(series?.readings ?? [], field, history.bucket_minutes);
-  const values = lines.flat().map(point => point[1]);
+  const estimated = segments(estimates, 'temperature', 60);
+  const values = [...lines, ...estimated].flat().map(point => point[1]);
   if (!values.length) return <section><h4>{title}</h4><p className={styles.muted}>No {title.toLowerCase()} readings in this range.</p></section>;
   const low = Math.floor(Math.min(...values)), high = Math.max(low + 1, Math.ceil(Math.max(...values)));
   const start = Date.parse(history.start), end = Date.parse(history.end);
   const x = t => 36 + (t-start)/(end-start)*250;
   const y = v => 75 - (v-low)/(high-low)*61;
-  const summary = title + ' · ' + values.length + ' observations · ' + Math.min(...values) + ' to ' + Math.max(...values) + ' ' + unit;
+  const summary = title + ' · ' + Math.min(...values) + ' to ' + Math.max(...values) + ' ' + unit;
   return <figure className={styles.chart}><figcaption>{title} <small>{unit}</small></figcaption>
     <svg viewBox="0 0 292 88" role="img" aria-label={summary}>
       <title>{summary}</title>
@@ -35,7 +36,11 @@ function Chart({ history, series, field, title, unit }) {
       {lines.map(line => line.length === 1
         ? <circle key={line[0][0]} cx={x(line[0][0])} cy={y(line[0][1])} r="2" fill="currentColor" />
         : <polyline key={line[0][0]} points={line.map(([t,v]) => x(t).toFixed(2)+','+y(v).toFixed(2)).join(' ')} stroke="currentColor" fill="none" strokeWidth="1.8"/>)}
+      {estimated.map(line => line.length === 1
+        ? <circle key={line[0][0]} cx={x(line[0][0])} cy={y(line[0][1])} r="2" fill="#a34f12"/>
+        : <polyline key={line[0][0]} points={line.map(([t,v]) => x(t)+','+y(v)).join(' ')} stroke="#a34f12" strokeDasharray="4 2" strokeWidth="1.8" fill="none"/>)}
     </svg>
+    {estimated.length > 0 && <p>Solid · measured temperature · Dashed · estimated hourly temperature (hour ending)</p>}
   </figure>;
 }
 
@@ -43,12 +48,22 @@ function Series({url, sensorId, start, end}) {
   const [revision, refresh] = useState(0);
   const [showValues, setShowValues] = useState(false);
   const result = useRead(url, revision);
+  const pilot = url.startsWith('/api/rooms/6105/');
+  const predictions = useRead(pilot ? url.replace('/history?', '/estimates?') : null, revision);
+  const estimates = predictions.data?.estimates ?? [];
   if (!result.data) return <RequestState result={result} retry={() => refresh(n => n+1)} />;
   const history = result.data;
   const series = history.sensors.find(s => s.sensor_id === sensorId);
-  if (!series?.readings.length) return <p role="status">No readings in this range for sensor #{sensorId}.</p>;
+  const withheld = estimates.filter(row => row.temperature == null);
+  const reasons = [...new Set(withheld.map(row => row.unavailable_reason?.replaceAll('_',' ')))];
+  const loading = pilot && !predictions.data && !predictions.error;
   return <div className={styles.charts}>
-    <Chart history={history} series={series} field="temperature" title="Temperature" unit="°F"/>
+    {!series?.readings.length && <p role="status">No readings in this range for sensor #{sensorId}.</p>}
+    <Chart history={history} series={series} field="temperature" title="Temperature" unit="°F" estimates={estimates}/>
+    {!estimates.some(row => row.temperature != null) && <p role="status">{loading ? 'Loading estimates…' :
+      'Estimate unavailable · '+(!pilot ? (url.startsWith('/api/rooms/6107/') ? '6107 estimates are in the local February replay' : 'unsupported room') : predictions.error ? 'estimate service unavailable' :
+      (predictions.data?.reason ?? estimates[0]?.unavailable_reason ?? 'missing inputs').replaceAll('_',' '))}</p>}
+    {withheld.length > 0 && withheld.length < estimates.length && <p>Estimate unavailable for {withheld.length} hours · {reasons.join(', ')}</p>}
     <Chart history={history} series={series} field="humidity" title="Humidity" unit="% RH"/>
     <div className={styles.axis}><span>{start} 00:00</span><span>{end} 24:00</span></div>
     <p className={styles.muted}>Pittsburgh time · Gaps indicate missing readings.</p>
@@ -84,6 +99,7 @@ export function RoomCharts({roomId, sensor, range, setRange}) {
       <div className={styles.rangeActions}>{[7,30].map(days =>
         <button type="button" className={styles.action} key={days} disabled={!last}
           onClick={() => setDraft({start:shiftDate(last,1-days),end:last})}>Last {days} days</button>)}
+         {roomId === '6105' && <button type="button" className={styles.action} onClick={() => setDraft({start:'2026-02-01',end:'2026-02-28'})}>February pilot replay</button>}
         <button className={styles.action} type="submit" disabled={!!error}>Apply</button>
       </div>
       {error && <p role="status">{error}</p>}

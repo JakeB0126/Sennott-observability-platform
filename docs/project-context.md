@@ -4,6 +4,8 @@
 
 Pass 1 connects React to the [room reads](../server/README.md). The [local verification record](pass-1.md) describes the archive, mappings, storage cadence and tested boundaries. The planning notes below describe the original design brief. Current local behavior and setup are in the [README](../README.md).
 
+The opt-in [6107 winter issue replay](step-2-replay.md) is available in the local preview. The live queue uses recent collector evidence and the replay uses completed historical hours.
+
 ## Purpose and user flow
 
 Help nontechnical Sennott building managers/operators decide what needs review, understand where and when it happened, inspect evidence, and choose a verification step.

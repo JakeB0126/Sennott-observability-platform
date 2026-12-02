@@ -180,12 +180,17 @@ def init():
     return args, api_key
 
 
+def sensor_bucket_start(observed_at):
+    """Label a measurement with the start of its quarter hour."""
+    return observed_at.replace(minute=observed_at.minute // 15 * 15, second=0, microsecond=0)
+
+
 def event_loop(api_key, interval=900, once=False, indoor_only=False):
     """Collect immediately, then wait for clock boundaries; fetch weather hourly."""
     last_weather_hour = None
     while True:
         now = datetime.now(timezone.utc)
-        timestamp = now.replace(minute=now.minute // 15 * 15, second=0, microsecond=0)
+        timestamp = sensor_bucket_start(now)
         failed = False
         try:
             sensors = discover_sensors(api_key)

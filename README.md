@@ -4,6 +4,38 @@ Priorities shows sensor availability and connectivity issues from recent collect
 
 The shared React layout and earlier [historical analyses and migration evidence](frontend/src/data/explore/MIGRATION.md) remain in the repository. The production routes request same-origin API data. The earlier reports and fictional priorities are exercised separately in tests.
 
+## Capstone handoff
+
+- [Step 2: anomaly replay and demo walkthrough](docs/step-2-replay.md): three held-out February flags for room 6107, with measured and estimated temperatures and the limits of the evidence.
+- [Model and trial notes](docs/prediction-pilot.md): model inputs, verification, and the separate silent accuracy trial.
+- [Explore map and database integration](docs/pass-2.md): map scope, mappings, and local API checks.
+
+| Directory | What it contains |
+| --- | --- |
+| `frontend/` | React dashboard: issues-only Priorities and room readings in Explore |
+| `server/` | FastAPI and read-only Azure preview adapter |
+| `backend/` | Sensor collection, archive import, and `prediction/` jobs |
+| `database/` | PostgreSQL schema and numbered migrations |
+| `docs/` | Handoff, verification, and reproduction notes |
+
+The February replay is **local and historical**. Live hourly anomaly alerts and temperature-range alerts are off. Raw exports, database state, room-name overrides, and credentials are not included. A clean checkout can run the tests below without Azure; reproducing the historical demo requires authorized data and the prerequisites in the [replay guide](docs/step-2-replay.md).
+
+### Verify from a clean checkout
+
+Use Python 3.10+ and Node 22.12+. From the repository root:
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r backend/requirements.txt -r server/requirements.txt
+python -m unittest discover -s server -p 'test*.py'
+python -m unittest backend.test_data_loader backend.prediction.test_replay backend.prediction.test_trial backend.prediction.test_winter_trial backend.prediction.test_anomaly_replay
+npm --prefix frontend ci
+npm --prefix frontend test
+npm --prefix frontend run lint
+npm --prefix frontend run build
+```
+
 ## Run the dashboard locally
 
 Use Node 22.12+ and a local FastAPI instance configured as described in the [server guide](server/README.md). Set the unprefixed `API_KEY` environment variable for the Vite process to the same value as the backend. The proxy defaults to `http://127.0.0.1:8000`. Set `SENNOTT_API_ORIGIN` server-side to override it. Keep keys out of frontend source, URLs and VITE-prefixed variables.
@@ -18,7 +50,7 @@ Open the loopback URL printed by Vite. Tests, lint and build use `npm test`, `np
 
 For an existing database, apply [the sensor metadata migration](database/migrations/001_dashboard_sensor.sql) before running the updated API and collector. The [archive reconciliation command](docs/pass-1.md) applies it automatically to the local Pass 1 database.
 
-For an already configured **local** Compose database, build the frontend first, then run `docker compose --profile dashboard up -d --build dashboard` from the root. The optional static dashboard listens on 127.0.0.1:8080 and proxies only the three dashboard reads. The existing public API retains its key requirement. The local dashboard grants its loopback users read access.
+For an already configured **local** Compose database, build the frontend first, then run `docker compose --profile dashboard up -d --build dashboard` from the root. The optional static dashboard listens on 127.0.0.1:8080 and proxies only the allowlisted dashboard reads. The existing public API retains its key requirement. The local dashboard grants its loopback users read access.
 
 See [Pass 1 data and verification](docs/pass-1.md), the [API contract](server/README.md), [project context](docs/project-context.md) and the [Figma playbook](design/Figma.md).
 

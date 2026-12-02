@@ -1,0 +1,26 @@
+{
+  "room_id": "6107",
+  "model_version": "phase2-6107-peerT-q4-v1",
+  "model_sha256": "9487358ea541c97f0f2ed706c47910e1626a22a6cd46ce345567cf01a1055c3c",
+  "rule_version": "6107-winter-dev-p95-streak2-v1",
+  "method": "nearest-rank 95th percentile absolute error",
+  "threshold_f": 1.2710191922773504,
+  "development_matches": 680,
+  "folds": [
+    {
+      "first_hour_local": "2025-12-25 00:00:00",
+      "last_hour_local": "2026-01-06 23:00:00",
+      "matched": 292
+    },
+    {
+      "first_hour_local": "2026-01-07 00:00:00",
+      "last_hour_local": "2026-01-18 23:00:00",
+      "matched": 191
+    },
+    {
+      "first_hour_local": "2026-01-19 00:00:00",
+      "last_hour_local": "2026-01-31 23:00:00",
+      "matched": 197
+    }
+  ]
+}

@@ -56,7 +56,8 @@ async def snapshot(metadata, cutoff):
             row[key] = datetime.fromisoformat(value) if value else None
         for key in ("temperature", "humidity"):
             row[key] = record.get(key)
-        row.update(last_poll_at=None, reported_online=None)
+        row.setdefault("last_poll_at", None)
+        row.setdefault("reported_online", None)
     return metadata
 
 

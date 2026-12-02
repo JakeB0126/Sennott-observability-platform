@@ -6,7 +6,7 @@ Read [README.md](README.md), [project context](docs/project-context.md), then [d
 
 ## Boundaries
 
-- Follow the confirmed direction: live API for Priorities, historical data for Explore. This is intended architecture, not proof of a deployed endpoint.
+- Follow the confirmed direction: Priorities is issues only; Explore shows both recent and historical readings. This is intended architecture, not proof of a deployed endpoint.
 - The pipeline owns cleaning/processing; the UI presents its outputs and handles API state correctly. Do not duplicate cleaning, change mappings, resample raw data, or rewrite validated calculations as a presentation task.
 - Use the data repository for historical reports and decisions. Do not copy sensor exports or the visualizer's embedded sensor payload into this repo.
 - The supplied eight-view HTML is an inspected reference. Reconcile its generator/source version before integration. Do not assume React or select it merely for mockups.
@@ -17,7 +17,7 @@ Read [README.md](README.md), [project context](docs/project-context.md), then [d
 
 ## Verification and completion
 
-No application build/test commands exist yet. For doc edits, check relative links, consistency, draft labels, source attribution, and absence of raw data/secrets. Iterate on accessibility, missing-data behavior and design validation as work develops; see design/Figma.md. Do not invent npm scripts or an upfront acceptance gate.
+Use the documented backend tests and frontend test, lint, and build commands in [README.md](README.md). For documentation, check relative links, consistency, draft labels, sources, and absence of raw data or secrets. Verify missing-data behavior and accessibility when touching the dashboard.
 
 Report changed files, checks performed, unresolved decisions/blockers, and verified commit/design URLs. Distinguish intended, attempted and verified behavior.
 

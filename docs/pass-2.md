@@ -151,5 +151,4 @@ sensor IDs. The join uses the full Govee device name. All observation values
 and availability dates on these routes come from Azure in this mode. A lost
 connection returns an error. The local archive and legacy routes remain
 available in the local database. The hosted schema does not record explicit
-connectivity reports, so a fresh Azure reading is shown with unknown sensor
-status. The preview is a reader and requires no additional Govee poller.
+connectivity reports. The [Step 2 preview](step-2-replay.md) supplements Azure readings with a recent, explicitly reported local collector status when available. The preview is a reader and requires no additional Govee poller.

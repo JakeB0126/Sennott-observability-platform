@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { AppLayout } from './AppLayout.jsx';
 import { IssueQueue } from '../features/readings/ReadingsPages.jsx';
+import { ReplayQueue } from '../features/readings/ReplayQueue.jsx';
 import { FloorExplorer } from '../features/floorMap/FloorExplorer.jsx';
 import { StatePanel } from '../components/ui/StatePanel.jsx';
 import { routes } from './routes.js';
@@ -22,7 +23,8 @@ export function App({ PrioritiesPage = IssueQueue, ExplorePage = FloorExplorer }
   }
   return <AppLayout path={path} onNavigate={navigate}>
     {(isPriorities || visited.some(p => p === '/' || p === routes.priorities)) && <div hidden={!isPriorities}><PrioritiesPage /></div>}
+    {path === '/priorities/replay' && <ReplayQueue />}
     {path === routes.explore && <ExplorePage />}
-    {!isPriorities && path !== routes.explore && <StatePanel title="This page is not implemented" description="Priorities and Explore are available. Issue Detail is not implemented."><a href={routes.priorities} onClick={navigate}>Return to Priorities</a></StatePanel>}
+    {!isPriorities && path !== routes.explore && path !== '/priorities/replay' && <StatePanel title="This page is not implemented" description="Priorities and Explore are available. Issue Detail is not implemented."><a href={routes.priorities} onClick={navigate}>Return to Priorities</a></StatePanel>}
   </AppLayout>;
 }

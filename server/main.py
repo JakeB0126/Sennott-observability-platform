@@ -30,12 +30,13 @@ if AZURE_PREVIEW:
         import azure_readings
 
 
-async def mapped_rooms(request, room_id=None):
-    statement = """
+async def mapped_rooms(request, room_id=None, with_polls=False):
+    poll_columns = ", s.last_poll_at, s.reported_online" if with_polls else ""
+    statement = f"""
         SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
-               s.mapping_status, s.mapping_confidence, s.mapping_source
+               s.mapping_status, s.mapping_confidence, s.mapping_source{poll_columns}
         FROM platform_db.room r LEFT JOIN platform_db.sensor s USING (room_number)
-        WHERE r.room_number ~ '^6[0-9]{3}$'
+        WHERE r.room_number ~ '^6[0-9]{{3}}$'
     """
     params = ()
     if room_id is not None:
@@ -256,31 +257,45 @@ def review_queue(rooms, bucket, at):
             if poll is None or not bucket - BUCKET <= poll <= at:
                 continue
             online = sensor["reported_online"]
-            if online is not None:
+            missing = sensor["state"] in ("stale", "missing")
+            if online is not None or missing:
                 monitored = True
-            if online is None:
-                issue = "Sensor status unavailable"
-            elif online is False:
-                issue = "Sensor reported offline"
-            elif sensor["state"] == "missing":
-                issue = "No reading available"
-            elif sensor["state"] == "stale":
-                issue = "Stale reading"
+            if online is False:
+                issue, kind, reason = "Sensor reported offline", "connectivity", "Collector explicitly reported offline."
+            elif missing:
+                issue, kind = "Not reporting", "availability"
+                reason = "Last reading is stale." if sensor["timestamp"] else "No stored reading for this polled sensor."
+            elif online is None:
+                issue, kind, reason = "Sensor status unavailable", "connectivity", "The poll returned no connectivity status."
             elif sensor["temperature"] is None or sensor["humidity"] is None:
-                issue = "Incomplete reading"
+                issue, kind, reason = "Incomplete reading", "availability", "Temperature or humidity is missing."
             else:
                 continue
-            issues.append({"issue": issue, "type": "connectivity" if online is not True else "availability",
+            issues.append({"id": f"{sensor['sensor_id']}/{issue}", "issue": issue, "type": kind,
+                           "severity": "Review" if online is False or missing else "Informational",
+                           "reason": reason, "evidence_at": poll,
                            "room_id": room["room_id"], "sensor_id": sensor["sensor_id"],
                            "sensor_name": sensor["sensor_name"], "last_reading": sensor["timestamp"]})
+    issues.sort(key=lambda i: (i["severity"] != "Review", i["issue"] != "Sensor reported offline",
+                               -i["evidence_at"].timestamp(), i["room_id"], i["sensor_id"]))
     return {"live_monitoring": monitored, "issues": issues if monitored else []}
+
+
+@app.get("/api/replays/6107-winter", dependencies=[Depends(api_key_check)])
+async def winter_issue_replay(request: Request):
+    if os.getenv("SENNOTT_REPLAY_DEMO") != "1":
+        raise HTTPException(404, "Local replay disabled")
+    rows = await read_rows(request, "SELECT report FROM platform_db.issue_replay WHERE replay_id=%s", ("6107-winter",))
+    if not rows:
+        raise HTTPException(404, "Run the February issue replay first")
+    return rows[0]["report"]
 
 
 async def floor_snapshot(request, at, historical):
     bucket = at.replace(minute=at.minute // 15 * 15, second=0, microsecond=0)
     cutoff = bucket - BUCKET if historical else at
     if AZURE_PREVIEW:
-        rows = await azure_readings.snapshot(await mapped_rooms(request), cutoff)
+        rows = await azure_readings.snapshot(await mapped_rooms(request, with_polls=not historical), cutoff)
     else:
         rows = await read_rows(request, """
             SELECT r.room_number AS room_id, s.id AS sensor_id, s.govee_device_id AS sensor_name,
@@ -305,6 +320,10 @@ async def floor_snapshot(request, at, historical):
             timestamp = row["timestamp"]
             row["state"] = ("missing" if timestamp is None else
                             "stale" if timestamp < bucket - BUCKET else "fresh")
+            if AZURE_PREVIEW and not historical:
+                poll = row.get("last_poll_at")
+                if poll is None or not bucket-BUCKET <= poll <= at:
+                    row.update(last_poll_at=None, reported_online=None)
             if historical:
                 row.pop("last_poll_at")
                 row.pop("reported_online")
@@ -318,8 +337,11 @@ async def floor_snapshot(request, at, historical):
     response = {"as_of": at, "units": UNITS, "bucket_minutes": 15,
             "rooms": list(rooms.values()), "unmapped_sensors": unmapped}
     if not historical:
+        response["replay_demo_enabled"] = os.getenv("SENNOTT_REPLAY_DEMO") == "1"
         response["review_queue"] = review_queue(rooms.values(), bucket, at)
     if AZURE_PREVIEW:
+        if not historical:
+            response["connectivity_source"] = "local_collector"
         response["reading_source"] = "observability_t13"
         response["recent_readings"] = any(sensor["state"] == "fresh"
             for room in rooms.values() for sensor in room["sensors"])
@@ -336,8 +358,7 @@ async def historical_floor(request: Request, at: datetime):
     return await floor_snapshot(request, utc_time(at), True)
 
 
-@app.get("/api/rooms/{room_id}/history", dependencies=[Depends(api_key_check)])
-async def room_history(request: Request, room_id: str, start: datetime, end: datetime):
+def history_window(start, end):
     start, end = utc_time(start), utc_time(end)
     # A Pittsburgh calendar month of 31 selected dates can include a 25-hour day.
     zone = ZoneInfo("America/New_York")
@@ -346,6 +367,27 @@ async def room_history(request: Request, room_id: str, start: datetime, end: dat
                       and 0 < (local_end.date() - local_start.date()).days <= 31)
     if not (timedelta(0) < end - start <= HISTORY_LIMIT or calendar_range):
         raise HTTPException(422, "Choose a positive range of up to 31 days")
+    return start, end
+
+
+@app.get("/api/rooms/{room_id}/estimates", dependencies=[Depends(api_key_check)])
+async def temperature_estimates(request: Request, room_id: str, start: datetime, end: datetime):
+    start, end = history_window(start, end)
+    version = "phase2-6105-peerT-q4-v1"
+    if room_id != "6105":
+        return {"room_id": room_id, "reason": "unsupported_room", "estimates": []}
+    rows = await read_rows(request, """
+        SELECT timestamp, temperature, unavailable_reason FROM platform_db.temperature_estimate
+        WHERE room_id=%s AND model_version=%s AND timestamp >= %s AND timestamp < %s
+        ORDER BY timestamp
+    """, (room_id, version, start, end))
+    return {"room_id": room_id, "model_version": version, "units": "°F",
+            "reason": None if rows else "window_not_replayed", "estimates": rows}
+
+
+@app.get("/api/rooms/{room_id}/history", dependencies=[Depends(api_key_check)])
+async def room_history(request: Request, room_id: str, start: datetime, end: datetime):
+    start, end = history_window(start, end)
     if AZURE_PREVIEW:
         rows = await azure_readings.history(await mapped_rooms(request, room_id), start, end)
     else:
