@@ -11,7 +11,7 @@ export function displayedSensor(room, id) {
   return room?.sensors.find(s => s.sensor_id === id) ?? room?.sensors[0];
 }
 
-export function FloorPlan({ rooms, choices, selected, openRoom, ready }) {
+export function FloorPlan({ context, rooms, choices, selected, openRoom, ready }) {
   const [zoom, setZoom] = useState(1);
   const [focusRoom, setFocusRoom] = useState(geometry.rooms[0].id);
 
@@ -39,7 +39,7 @@ export function FloorPlan({ rooms, choices, selected, openRoom, ready }) {
   }
 
   return <section className={styles.mapCard} aria-label="Sixth-floor plan">
-    <div className={styles.mapBar}><h2>Floor 6</h2>
+    <div className={styles.mapBar}><div><h2>{selected ? 'Room '+selected+' selected' : 'Sixth-floor map'}</h2>{context}</div>
       <div className={styles.zoom}><button aria-label="Zoom out" disabled={zoom <= 1} onClick={() => setZoom(zoom - 0.5)}>−</button>
         <output aria-label="Map zoom">{zoom * 100}%</output>
         <button aria-label="Zoom in" disabled={zoom >= 3} onClick={() => setZoom(zoom + 0.5)}>+</button></div>
@@ -64,7 +64,7 @@ export function FloorPlan({ rooms, choices, selected, openRoom, ready }) {
             className={styles.shape} data-state={!ready ? 'Pending' : multi && !choices[shape.id] ? 'Multiple' : state} data-selected={selected === shape.id}
             onFocus={() => setFocusRoom(shape.id)} onKeyDown={e => keyDown(e, shape)}
             onClick={e => openRoom(shape.id, e.currentTarget)}>
-            <title>{'Room ' + shape.id + ' · ' + description}</title>
+            <title>{'Room ' + shape.id + ', ' + description}</title>
             {shape.points ? <polygon points={shape.points}/> : <rect x={x-17} y={y-8} width="34" height="16" rx="4" />}
             <text x={x} y={y + (showSub ? -2 : 3)} fontSize={shape.font * 1.17}>{shape.id}</text>
             {showSub && <text x={x} y={y+9} className={styles.temp}>{subtitle}</text>}
@@ -72,7 +72,7 @@ export function FloorPlan({ rooms, choices, selected, openRoom, ready }) {
         })}
       </svg>
     </div>
-    <div className={styles.legend}><span><i/>Recorded · range unclassified</span><span><b>*</b> Stale reading</span><span><i className={styles.gray}/>Temperature unavailable</span></div>
+    <div className={styles.legend}><span><i/>Recorded temperature</span><span><b>*</b> Stale reading</span><span><i className={styles.gray}/>Temperature unavailable</span></div>
     <p className={styles.policy}>Temperature ranges and near-limit rules await approval. Values are shown in °F.</p>
   </section>;
 }

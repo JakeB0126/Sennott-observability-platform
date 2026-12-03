@@ -78,3 +78,5 @@ LEFT JOIN platform_db.outside_conditions oc
     ON oc.timestamp = date_trunc('hour', sd.timestamp, 'UTC')
 ORDER BY sd.timestamp DESC, s.id;
 ```
+
+Migration `005_live_priorities.sql` adds opt-in live episodes, evidence watermarks, reporting expectations, first-available model predictions and a coverage snapshot. It is separate from immutable trials and historical replay. Apply it explicitly before enabling the evaluator; the API gracefully reports unavailable when it is absent. It was applied only to isolated local test databases during Step 2 verification.

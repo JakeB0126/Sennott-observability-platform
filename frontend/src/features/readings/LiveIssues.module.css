@@ -1,0 +1,38 @@
+.table { width: 100%; border-spacing: 0; text-align: left; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-10); overflow: hidden; }
+.table th { background: var(--color-subtle); color: var(--color-muted); font-size: 13px; font-weight: 500; }
+.table th, .table td { padding: 10px 16px; }
+.table td { border-top: 1px solid var(--color-line); font-size: 14px; line-height: 20px; }
+.table tbody tr { cursor: pointer; }
+.table tbody tr:hover, .table tbody tr:focus-within { background: var(--color-hover); }
+.table tr[data-selected=true] { background: var(--color-teal-soft); box-shadow: inset 3px 0 var(--color-teal); }
+.issueButton { background: transparent; border: 0; padding: 3px 0; display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; text-align: left; font-weight: 600; font-size: 16px; }
+.badge { display: inline-block; border-radius: 4px; font-size: 12px; line-height: 18px; font-weight: 600; padding: 1px 7px; }
+.high { background: #fae5e2; color: #962e27; }
+.review { background: var(--color-amber-soft); color: var(--color-amber); }
+.panel { position: fixed; inset: 0 0 0 auto; width: min(380px, 36vw); max-width: none; height: 100dvh; max-height: none; margin: 0; z-index: 5; overflow-y: auto; overscroll-behavior: contain; padding: 24px; border: 0; border-left: 1px solid var(--color-line); background: var(--color-surface); color: var(--color-ink); box-shadow: -6px 0 24px #20333010; }
+.panelHead { display:flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
+.panelHead h2 { margin: 8px 0 4px; font-size: 24px; line-height: 30px; }
+.close { width: 40px; height: 40px; background: var(--color-subtle); border: 0; font-size: 24px; flex-shrink: 0; }
+.room { font-weight: 500; }
+.status { color: var(--color-muted); margin-top: 6px; }
+.panel section { padding-top: 18px; margin-top: 18px; border-top: 1px solid var(--color-line); }
+.panel h3 { font-size: 16px; margin-bottom: 10px; }
+.panel section p, .facts { font-size: 14px; line-height: 21px; }
+.facts { margin: 0; display: grid; gap: 10px; }
+.times { margin-top: 16px; }
+.facts div { display: grid; grid-template-columns: minmax(92px, 1fr) 1.6fr; gap: 12px; }
+.facts dt { color: var(--color-muted); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
+.explore { display: inline-block; margin-top: 24px; font-weight: 600; }
+@media (min-width:761px) {
+  .withPanel { padding-right: min(380px, 36vw); }
+  .withPanel header { flex-wrap: wrap; }
+  .withPanel header > div { flex-basis: auto; }
+}
+@media (max-width:760px) {
+  .panel { width: 100%; border: 0; padding: 20px; }
+  body:has(.panel:modal) { overflow: hidden; }
+  .table th, .table td { padding: 9px 6px; }
+  .table td { font-size: 13px; }
+  .issueButton { font-size: 14px; }
+}

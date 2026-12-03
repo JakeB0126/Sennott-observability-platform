@@ -1,7 +1,7 @@
 :8080 {
     @read {
         method GET
-        path_regexp ^/api/(floor/(latest|snapshot)|rooms/6[0-9]{3}/(history|estimates))$
+        path_regexp ^/api/(priorities/live|floor/(latest|snapshot)|rooms/6[0-9]{3}/(history|estimates))$
     }
     handle @read {
         reverse_proxy server:8000 {

@@ -15,6 +15,14 @@ export function wallTime(value) {
 export const localDate = value => wallTime(value).slice(0, 10);
 export const stamp = value => value == null ? 'Missing' : display.format(new Date(value));
 
+// Preserve the source precision for collector evidence, including sub-second responses.
+export function preciseStamp(iso) {
+  const fraction = iso?.match(/T\d{2}:\d{2}:\d{2}(\.\d+)/)?.[1];
+  if (!fraction) return stamp(iso);
+  return display.formatToParts(new Date(iso)).map(part =>
+    part.type === 'second' ? part.value + fraction : part.value).join('');
+}
+
 // Validate both modern Pittsburgh offsets against the IANA zone. A spring
 // gap has no matching instant, and a repeated autumn minute has two.
 export function instants(value) {

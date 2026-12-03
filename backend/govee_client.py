@@ -3,6 +3,7 @@
 import json
 import logging
 import uuid
+from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -43,11 +44,13 @@ def read_sensor(api_key, sensor):
         "requestId": str(uuid.uuid4()),
         "payload": {"sku": sensor["sku"], "device": sensor["device"]},
     })
+    polled_at = datetime.now(timezone.utc)
     states = {
         cap.get("instance"): cap.get("state", {}).get("value")
         for cap in result.get("payload", {}).get("capabilities", [])
     }
     return {
+        "polled_at": polled_at,
         "sensor_id": sensor["device"],
         "sensor_name": sensor.get("deviceName") or sensor["device"],
         "temperature": states.get("sensorTemperature"),
@@ -69,6 +72,7 @@ def poll_all(api_key, sensors):
                 reason = f"HTTP {exc.code}" if isinstance(exc, HTTPError) else type(exc).__name__
                 logging.getLogger(__name__).warning("Device state request failed (%s)", reason)
                 reading = {
+                    "polled_at": datetime.now(timezone.utc),
                     "sensor_id": sensor["device"],
                     "sensor_name": sensor.get("deviceName") or sensor["device"],
                     "temperature": None,

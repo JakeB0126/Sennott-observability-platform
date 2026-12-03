@@ -1,7 +1,7 @@
 # Capstone handoff · room 6107 winter issue replay
 
 1. Open [live Priorities](http://127.0.0.1:18482/priorities). It refreshes after each quarter-hour collection boundary. The queue shows one current issue per polled sensor. Use **Refresh** to repeat the check.
-2. Select **Open historical replay** or open [the February demo](http://127.0.0.1:18482/priorities/replay). **Unusual for this room** lists three episodes, most recent first. Compare the measured and estimated temperatures and duration. Expand **Demo bounds** to see seven separate episodes from consecutive quarter-hour measurements outside the illustrative 63–77°F interval.
+2. In floor-wide Historical Replay, select **February 6107 baseline** or open [the February 6107 baseline](http://127.0.0.1:18484/priorities/replay/6107). **Unusual for this room** lists three episodes, most recent first. Compare the measured and estimated temperatures and duration. Expand **Demo bounds** to see seven separate episodes from consecutive quarter-hour measurements outside the illustrative 63–77°F interval.
 3. Open [Explore](http://127.0.0.1:18482/explore), select **6107** and **View room history** for the underlying quarter-hour measurements. February 1–2 includes the first example below. All displayed times are Pittsburgh local.
 
 ## What triggered the three flags

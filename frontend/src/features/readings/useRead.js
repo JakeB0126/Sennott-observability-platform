@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export function useRead(url, revision = 0) {
+export function useRead(url, revision = 0, keepPrevious = false) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!url) return;
@@ -11,9 +11,14 @@ export function useRead(url, revision = 0) {
         return response.json();
       })
       .then(data => { if (!controller.signal.aborted) setResult({ url, revision, data }); })
-      .catch(() => { if (!controller.signal.aborted) setResult({ url, revision, error: true }); });
+      .catch(() => {
+        if (!controller.signal.aborted) setResult(previous => ({
+          url, revision, error: true, data: keepPrevious && previous?.url === url ? previous.data : undefined,
+        }));
+      });
     return () => controller.abort();
-  }, [url, revision]);
+  }, [url, revision, keepPrevious]);
+  if (keepPrevious && result?.url === url && result.revision !== revision) return {data:result.data, error:result.error, refreshing:true};
   return result?.url === url && result.revision === revision ? result : {};
 }
 

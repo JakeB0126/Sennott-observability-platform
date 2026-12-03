@@ -118,7 +118,7 @@ also returns `last_poll_at` (UTC collection interval) and `reported_online`
 (boolean, or null for an unknown result). These fields describe that poll.
 Historical snapshots omit poll status.
 
-Only the latest response has `review_queue`. An archive-only database returns
+The legacy latest response still has `review_queue` for compatibility; Live Priorities no longer consumes it. An archive-only database returns
 `{"live_monitoring":false,"issues":[]}`. A recent explicit collector status
 in the current or previous quarter hour enables the queue. Only recently
 polled sensors are considered. Each issue contains `room_id`, `sensor_id`,
@@ -132,3 +132,9 @@ Each sensor in latest and historical floor responses also includes
 `first_available` and `last_available` (UTC, nullable), the bounds of its
 full stored series for date selection. These metadata fields are independent
 of the as-of cutoff on the displayed measurement.
+
+## Live Priorities
+
+`GET /api/priorities/live` (API key required) reads the persisted floor-wide evaluator report. It never computes issues in the request handler. `issues` contains active episodes ordered High before Review, with stable episode IDs, room/sensor, opened/evidence/last-reading timestamps and supporting evidence. `checks`, `unresolved_mappings`, and `excluded_floor5` expose coverage separately. `evaluator_stale` warns after 30 minutes without a successful run; it does not clear issues. No run/migration returns `live_monitoring:false` with an explanation.
+
+The default scope is `live`. The explicitly labeled test view (`SENNOTT_PRIORITIES_TEST_VIEW=1`) requires a separate `sennott_step2_test*` database and reads only `local-test` episodes. See [implementation, limits, and reproduction](../docs/step-2-live-priorities.md). The frontend proxy allowlists this read route; no browser write route was added.

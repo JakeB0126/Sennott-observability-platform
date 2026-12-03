@@ -6,6 +6,10 @@ Pass 1 connects React to the [room reads](../server/README.md). The [local verif
 
 The opt-in [6107 winter issue replay](step-2-replay.md) is available in the local preview. The live queue uses recent collector evidence and the replay uses completed historical hours.
 
+The [floor-wide rule policy and sensor inventory](floor-issue-policy.md) now feed the opt-in [Step 2 live evaluator](step-2-live-priorities.md). Live Priorities reads persisted episodes. The February 6107 baseline and the silent 6107 trial retain their original rules.
+
+The local [floor-wide Historical Replay](step-3-historical-replay.md) now applies the shared rules to period-eligible sensor histories, with separate coverage, unresolved mappings and a February 6107 fallback.
+
 ## Purpose and user flow
 
 Help nontechnical Sennott building managers/operators decide what needs review, understand where and when it happened, inspect evidence, and choose a verification step.

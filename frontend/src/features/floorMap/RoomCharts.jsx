@@ -28,7 +28,7 @@ function Chart({ history, series, field, title, unit, estimates = [] }) {
   const start = Date.parse(history.start), end = Date.parse(history.end);
   const x = t => 36 + (t-start)/(end-start)*250;
   const y = v => 75 - (v-low)/(high-low)*61;
-  const summary = title + ' · ' + Math.min(...values) + ' to ' + Math.max(...values) + ' ' + unit;
+  const summary = title + ', ' + Math.min(...values) + ' to ' + Math.max(...values) + ' ' + unit;
   return <figure className={styles.chart}><figcaption>{title} <small>{unit}</small></figcaption>
     <svg viewBox="0 0 292 88" role="img" aria-label={summary}>
       <title>{summary}</title>
@@ -40,7 +40,7 @@ function Chart({ history, series, field, title, unit, estimates = [] }) {
         ? <circle key={line[0][0]} cx={x(line[0][0])} cy={y(line[0][1])} r="2" fill="#a34f12"/>
         : <polyline key={line[0][0]} points={line.map(([t,v]) => x(t)+','+y(v)).join(' ')} stroke="#a34f12" strokeDasharray="4 2" strokeWidth="1.8" fill="none"/>)}
     </svg>
-    {estimated.length > 0 && <p>Solid · measured temperature · Dashed · estimated hourly temperature (hour ending)</p>}
+    {estimated.length > 0 && <p>Solid line shows measurements. Dashed line shows hourly estimates at hour end.</p>}
   </figure>;
 }
 
@@ -61,12 +61,12 @@ function Series({url, sensorId, start, end}) {
     {!series?.readings.length && <p role="status">No readings in this range for sensor #{sensorId}.</p>}
     <Chart history={history} series={series} field="temperature" title="Temperature" unit="°F" estimates={estimates}/>
     {!estimates.some(row => row.temperature != null) && <p role="status">{loading ? 'Loading estimates…' :
-      'Estimate unavailable · '+(!pilot ? (url.startsWith('/api/rooms/6107/') ? '6107 estimates are in the local February replay' : 'unsupported room') : predictions.error ? 'estimate service unavailable' :
+      'Estimate unavailable: '+(!pilot ? (url.startsWith('/api/rooms/6107/') ? '6107 estimates are in the local February replay' : 'unsupported room') : predictions.error ? 'estimate service unavailable' :
       (predictions.data?.reason ?? estimates[0]?.unavailable_reason ?? 'missing inputs').replaceAll('_',' '))}</p>}
-    {withheld.length > 0 && withheld.length < estimates.length && <p>Estimate unavailable for {withheld.length} hours · {reasons.join(', ')}</p>}
+    {withheld.length > 0 && withheld.length < estimates.length && <p>Estimate unavailable for {withheld.length} hours: {reasons.join(', ')}</p>}
     <Chart history={history} series={series} field="humidity" title="Humidity" unit="% RH"/>
     <div className={styles.axis}><span>{start} 00:00</span><span>{end} 24:00</span></div>
-    <p className={styles.muted}>Pittsburgh time · Gaps indicate missing readings.</p>
+    <p className={styles.muted}>Pittsburgh time. Gaps indicate missing readings.</p>
     {!!series?.readings.length && <details onToggle={event => setShowValues(event.currentTarget.open)}><summary>Reading values ({series.readings.length})</summary>
       {showValues && <div className={styles.values} tabIndex={0}><table><thead><tr><th>Reading time</th><th>°F</th><th>% RH</th></tr></thead>
         <tbody>{series.readings.map(r => <tr key={r.timestamp}><td>{stamp(r.timestamp)}</td><td>{r.temperature ?? 'Missing'}</td><td>{r.humidity ?? 'Missing'}</td></tr>)}</tbody></table></div>}</details>}
@@ -88,8 +88,8 @@ export function RoomCharts({roomId, sensor, range, setRange}) {
   const url = '/api/rooms/'+roomId+'/history?' + new URLSearchParams({
     start: instants(range.start+'T00:00')[0], end: instants(shiftDate(range.end,1)+'T00:00')[0],
   });
-  return <section className={styles.history}><h3>Date range</h3>
-    <p>Up to 31 consecutive days. Dates can cross month boundaries.</p>
+  return <section className={styles.history}><h3>Room history</h3>
+    <p>Date range: up to 31 consecutive days. Dates can cross month boundaries.</p>
     <p className={styles.muted}>{first && last ? 'Available span: '+first+' through '+last+' (Pittsburgh).' : 'No known coverage for this sensor.'}</p>
     <form className={styles.history} onSubmit={e => { e.preventDefault(); if (!error) setRange({...draft}); }}>
       <div className={styles.dates}>

@@ -74,10 +74,11 @@ def store_sensors(conn, sensors, readings, timestamp):
             device_id = sensor["device"]
             sensor_id = register_sensor(conn, sensor.get("deviceName") or device_id)
             reading = readings.get(device_id)
+            polled_at = (reading or {}).get("polled_at") or datetime.now(timezone.utc)
             conn.execute("""
                 UPDATE platform_db.sensor SET last_poll_at=%s, reported_online=%s
                 WHERE id=%s AND (last_poll_at IS NULL OR last_poll_at <= %s)
-            """, (timestamp, reading.get("online") if reading else None, sensor_id, timestamp))
+            """, (polled_at, reading.get("online") if reading else None, sensor_id, polled_at))
             # Offline values can be stale; don't insert them as new measurements.
             if not reading or not reading["online"]:
                 continue
@@ -207,6 +208,18 @@ def event_loop(api_key, interval=900, once=False, indoor_only=False):
                 failed = True
         except Exception:
             LOG.exception("Govee collection failed")
+            failed = True
+
+        # Run independently of collector success: PostgreSQL may have fresh readings
+        # from another ingestion source, and a failed poll is not a recovery.
+        try:
+            if __package__:
+                from .live_priorities import after_ingestion
+            else:
+                from live_priorities import after_ingestion
+            after_ingestion()
+        except Exception:
+            LOG.exception("Live priority evaluation failed; previous issues retained")
             failed = True
 
         hour = now.replace(minute=0, second=0, microsecond=0)

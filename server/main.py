@@ -281,6 +281,43 @@ def review_queue(rooms, bucket, at):
     return {"live_monitoring": monitored, "issues": issues if monitored else []}
 
 
+@app.get("/api/priorities/live", dependencies=[Depends(api_key_check)])
+async def live_priorities(request: Request):
+    """Read persisted episodes only. API access never drives detection or recovery."""
+    now = datetime.now(timezone.utc)
+    empty = {"as_of": now, "live_monitoring": False, "issues": [],
+             "reason": "Floor-wide evaluator is disabled or has not completed a cycle."}
+    exists = await read_rows(request, "SELECT to_regclass('platform_db.live_priority_run') AS relation")
+    if not exists[0]["relation"]:
+        return empty
+    scope = "local-test" if os.getenv("SENNOTT_PRIORITIES_TEST_VIEW") == "1" else "live"
+    if scope == "local-test" and not os.environ["POSTGRES_DB"].startswith("sennott_step2_test"):
+        raise HTTPException(503, "Test view requires a separate test database")
+    rows = await read_rows(request, "SELECT report,evaluated_at FROM platform_db.live_priority_run WHERE scope=%s", (scope,))
+    if not rows:
+        return empty
+    report = rows[0]["report"]
+    report["evaluator_stale"] = now - rows[0]["evaluated_at"] > timedelta(minutes=30)
+    report["replay_demo_enabled"] = os.getenv("SENNOTT_REPLAY_DEMO") == "1"
+    return report
+
+
+@app.get("/api/replays/floor", dependencies=[Depends(api_key_check)])
+async def historical_issue_floor(request: Request, start: datetime, end: datetime):
+    if os.getenv("SENNOTT_REPLAY_DEMO") != "1":
+        raise HTTPException(404, "Local replay disabled")
+    start,end = utc_time(start),utc_time(end)
+    zone = ZoneInfo("America/New_York")
+    local_span = end.astimezone(zone).replace(tzinfo=None) - start.astimezone(zone).replace(tzinfo=None)
+    if start >= end or local_span > HISTORY_LIMIT:
+        raise HTTPException(422, "Choose a positive range of up to 31 Pittsburgh days")
+    if __package__:
+        from .historical_replay import fetch_replay
+    else:
+        from historical_replay import fetch_replay
+    return await fetch_replay(request,start,end)
+
+
 @app.get("/api/replays/6107-winter", dependencies=[Depends(api_key_check)])
 async def winter_issue_replay(request: Request):
     if os.getenv("SENNOTT_REPLAY_DEMO") != "1":

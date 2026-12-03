@@ -1,10 +1,12 @@
 # Sennott observability platform
 
-Priorities shows sensor availability and connectivity issues from recent collector checks. An archive-only database displays **Live monitoring unavailable**. Explore opens the [interactive sixth-floor map](docs/pass-2.md) in Latest mode. Select a room on the plan or in the searchable directory to inspect a sensor, or switch to Historical for a floor snapshot and room charts. Dates and times in the dashboard use Pittsburgh time. FastAPI returns UTC.
+Priorities reads persisted sixth-floor issues from the opt-in [live evaluator](docs/step-2-live-priorities.md). Without a completed evaluation it displays **Live monitoring unavailable**. Unsupported checks and unresolved mappings appear separately. Explore opens the [interactive sixth-floor map](docs/pass-2.md) in Latest mode. Select a room on the plan or in the searchable directory to inspect a sensor, or switch to Historical for a floor snapshot and room charts. Dates and times in the dashboard use Pittsburgh time. FastAPI returns UTC.
 
 The shared React layout and earlier [historical analyses and migration evidence](frontend/src/data/explore/MIGRATION.md) remain in the repository. The production routes request same-origin API data. The earlier reports and fictional priorities are exercised separately in tests.
 
 ## Capstone handoff
+
+Start with the [verified three-view mentor walkthrough](docs/step-4-mentor-handoff.md) for the loopback preview, December replay examples and startup commands. Compose replay is unsupported.
 
 - [Step 2: anomaly replay and demo walkthrough](docs/step-2-replay.md): three held-out February flags for room 6107, with measured and estimated temperatures and the limits of the evidence.
 - [Model and trial notes](docs/prediction-pilot.md): model inputs, verification, and the separate silent accuracy trial.
@@ -27,7 +29,7 @@ Use Python 3.10+ and Node 22.12+. From the repository root:
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install -r backend/requirements.txt -r server/requirements.txt
+python -m pip install -r backend/requirements.txt -r server/requirements-test.txt
 python -m unittest discover -s server -p 'test*.py'
 python -m unittest backend.test_data_loader backend.prediction.test_replay backend.prediction.test_trial backend.prediction.test_winter_trial backend.prediction.test_anomaly_replay
 npm --prefix frontend ci
