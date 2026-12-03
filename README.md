@@ -8,7 +8,6 @@ The shared React layout and earlier [historical analyses and migration evidence]
 
 Start with the [verified three-view mentor walkthrough](docs/step-4-mentor-handoff.md) for the loopback preview, December replay examples and startup commands. Compose replay is unsupported.
 
-- [Step 2: anomaly replay and demo walkthrough](docs/step-2-replay.md): three held-out February flags for room 6107, with measured and estimated temperatures and the limits of the evidence.
 - [Model and trial notes](docs/prediction-pilot.md): model inputs, verification, and the separate silent accuracy trial.
 - [Explore map and database integration](docs/pass-2.md): map scope, mappings, and local API checks.
 
