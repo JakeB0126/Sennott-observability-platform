@@ -58,8 +58,10 @@ Data is copied to a temporary file in chunks;
 the file is removed after delivery.
 Only one export runs at a time per API process; concurrent export requests return `429`.
 
+Set the separate `EXPORT_PASSWORD` in private `server/.env`. Explore's research export dialog checks this password through `POST /export/unlock`, then starts a native browser download. Its signed, Secure, HttpOnly cookie expires after five minutes. HTTPS is required; no CSV is buffered in frontend JavaScript. Missing configuration returns 503; an incorrect password returns 403. API-key authentication still applies to both export routes.
+
 ```sh
-curl --fail -H "X-API-Key: $API_KEY" "$BASE_URL/export" -o sensor_data.csv
+curl --fail -H "X-API-Key: $API_KEY" -H "X-Export-Password: $EXPORT_PASSWORD" "$BASE_URL/export" -o sensor_data.csv
 ```
 
 Set `BASE_URL` to the public HTTPS address and `API_KEY` in your shell first.

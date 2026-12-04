@@ -3,9 +3,9 @@ import { defineConfig } from 'vitest/config';
 import { internalRoomLabels } from './internalRoomLabels.js';
 import react from '@vitejs/plugin-react';
 
-// Only dashboard reads receive the backend credential, including in preview.
+// Only allowlisted dashboard requests receive the backend credential.
 const proxy = {
-  '^/api/(?:priorities/live|replays/(?:6107-winter|floor)|floor/(?:latest|snapshot)|rooms/[0-9]{4}/(?:history|estimates))(?:\\?|$)': {
+  '^/(?:export(?:/unlock)?|api/(?:priorities/live|replays/(?:6107-winter|floor)|floor/(?:latest|snapshot)|rooms/[0-9]{4}/(?:history|estimates)))(?:\\?|$)': {
     target: process.env.SENNOTT_API_ORIGIN || 'http://127.0.0.1:8000',
     headers: { 'X-API-Key': process.env.API_KEY || '' },
     configure(server) {

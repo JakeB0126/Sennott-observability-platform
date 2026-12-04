@@ -63,6 +63,8 @@ docker compose up -d --no-deps caddy
 
 The dashboard provides public read-only access through `/dashboard/api/`; Caddy supplies the API key from `server/.env`. The key is not included in frontend files. Original API URLs still require `X-API-Key`. Live evaluation and historical replay retain their separate configuration requirements.
 
+Explore's **Export all data (CSV)** dialog requires the separate `EXPORT_PASSWORD` from private `server/.env`. It downloads the entire joined history for research, regardless of the selected room or dates. CSV generation retains the existing one-export-at-a-time limit.
+
 See [Pass 1 data and verification](docs/pass-1.md), the [API contract](server/README.md), [project context](docs/project-context.md) and the [Figma playbook](design/Figma.md).
 
 ### Observability Platform Backend

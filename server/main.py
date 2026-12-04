@@ -1,8 +1,10 @@
 """Serve current conditions and sensor reading history from PostgreSQL."""
 
+import hmac
 import logging
 import os
 import secrets
+import time
 from asyncio import Lock, to_thread
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
@@ -10,7 +12,7 @@ from tempfile import NamedTemporaryFile
 from zoneinfo import ZoneInfo
 
 import psycopg
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from psycopg.rows import dict_row
@@ -19,6 +21,8 @@ from pydantic import BaseModel
 
 
 API_KEY = os.getenv("API_KEY", "")
+EXPORT_PASSWORD = os.getenv("EXPORT_PASSWORD", "")
+EXPORT_COOKIE_KEY = secrets.token_bytes(32)
 EXPORT_LOCK = Lock()
 
 
@@ -65,6 +69,30 @@ def api_key_check(request: Request):
         raise HTTPException(status_code=503, detail="API key not configured")
     if not secrets.compare_digest(key.encode(), API_KEY.encode()):
         raise HTTPException(status_code=401, detail="Invalid API key")
+
+
+def export_signature(expires):
+    return hmac.digest(EXPORT_COOKIE_KEY, expires.encode(), "sha256").hex()
+
+
+def export_password_check(request: Request):
+    """Require the research password or a five-minute, signed browser cookie."""
+    if not EXPORT_PASSWORD:
+        raise HTTPException(503, "Research export is not configured")
+    password = request.headers.get("X-Export-Password", "")
+    if password and secrets.compare_digest(password.encode(), EXPORT_PASSWORD.encode()):
+        return
+    expires, _, signature = request.cookies.get("export_access", "").partition(".")
+    if (0 < len(expires) <= 12 and expires.isascii() and expires.isdigit()
+            and int(expires) > time.time()
+            and len(signature) == 64 and signature.isascii()
+            and secrets.compare_digest(signature, export_signature(expires))):
+        return
+    raise HTTPException(403, "Export password required")
+
+
+class ExportAccess(BaseModel):
+    password: str
 
 
 class SensorData(BaseModel):
@@ -128,7 +156,24 @@ app.add_middleware(
 )
 
 
-@app.get("/export", dependencies=[Depends(api_key_check)], response_class=FileResponse)
+@app.post("/export/unlock", dependencies=[Depends(api_key_check)], status_code=204)
+async def unlock_export(access: ExportAccess):
+    """Authorize a native browser download without putting passwords in URLs."""
+    if not EXPORT_PASSWORD:
+        raise HTTPException(503, "Research export is not configured")
+    if not secrets.compare_digest(access.password.encode(), EXPORT_PASSWORD.encode()):
+        raise HTTPException(403, "Incorrect export password")
+    if EXPORT_LOCK.locked():
+        raise HTTPException(429, "An export is already in progress. Try again when it finishes.")
+    expires = str(int(time.time()) + 300)
+    response = Response(status_code=204)
+    response.set_cookie("export_access", expires + "." + export_signature(expires),
+                        max_age=300, secure=True, httponly=True, samesite="strict")
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@app.get("/export", dependencies=[Depends(api_key_check), Depends(export_password_check)], response_class=FileResponse)
 async def export_csv(request: Request):
     """Copy all joined readings to disk in chunks and download the CSV."""
     if EXPORT_LOCK.locked():

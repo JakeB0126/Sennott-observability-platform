@@ -5,6 +5,7 @@ import { RequestState } from '../readings/ReadingsPages.jsx';
 import { instants, localDate, preciseStamp, stamp, wallTime } from '../readings/pittsburghTime.js';
 import { FloorPlan, displayedSensor, readingState } from './FloorPlan.jsx';
 import { RoomCharts } from './RoomCharts.jsx';
+import { ExportButton } from './ExportButton.jsx';
 import { DetailDrawer, Fact } from '../readings/DetailDrawer.jsx';
 import detail from '../readings/LiveIssues.module.css';
 import styles from './floorMap.module.css';
@@ -102,6 +103,7 @@ export function FloorExplorer() {
         <button aria-pressed={!historical} onClick={() => setHistorical(false)}>Latest</button>
         <button aria-pressed={historical} onClick={() => {if (!historical) startHistory();}}>Historical</button></div>
       <button className={styles.action} onClick={() => refresh(n => n+1)}>Refresh</button>
+      <ExportButton />
     </header>
     {historical && <div className={styles.toolbar}>
       <label className={styles.field}>As of (Pittsburgh)<input type="datetime-local" value={at} onChange={e => {setAt(e.target.value);setFold(0);}}/></label>
