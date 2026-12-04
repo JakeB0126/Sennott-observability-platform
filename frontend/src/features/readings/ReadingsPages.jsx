@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { appUrl } from '../../app/routes.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { LiveIssueDetails, evidenceStatus } from './LiveIssueDetails.jsx';
 import { Severity } from './DetailDrawer.jsx';
@@ -54,7 +55,7 @@ export function IssueQueue({onNavigate, active = true}) {
   const panelStatus = !queue?.live_monitoring ? 'Live evidence unavailable' : selected
     ? evidenceStatus(selected, stale) : 'This episode is no longer in the active queue.';
   return <section className={[styles.page, selection && live.withPanel].filter(Boolean).join(' ')}>
-    <header className={styles.heading}><div className={styles.introduction}><h1>Priorities</h1><p>Active issues on the sixth floor. Raw readings are in Explore.</p>{queue?.replay_demo_enabled && <a href="/priorities/replay">Open historical replay</a>}</div>
+    <header className={styles.heading}><div className={styles.introduction}><h1>Priorities</h1><p>Active issues on the sixth floor. Raw readings are in Explore.</p>{queue?.replay_demo_enabled && <a href={appUrl('/priorities/replay')}>Open historical replay</a>}</div>
       <div className={styles.refresh}>{queue && <p>Last evaluation {stamp(queue.as_of)}</p>}
         <Button onClick={() => refresh(n => n + 1)}>Refresh</Button></div></header>
     {queue && result.error && <p role="alert">Refresh failed. Showing the last available evaluation.</p>}

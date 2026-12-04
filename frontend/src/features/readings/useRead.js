@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
+import { appUrl } from '../../app/routes.js';
 
 export function useRead(url, revision = 0, keepPrevious = false) {
   const [result, setResult] = useState(null);
   useEffect(() => {
     if (!url) return;
     const controller = new AbortController();
-    fetch(url, { signal: controller.signal, cache: 'no-store' })
+    fetch(appUrl(url), { signal: controller.signal, cache: 'no-store' })
       .then(response => {
         if (!response.ok) throw Error('Request failed');
         return response.json();

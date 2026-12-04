@@ -4,6 +4,7 @@ import { StatePanel } from '../../components/ui/StatePanel.jsx';
 import { stamp } from './pittsburghTime.js';
 import { Table } from './ReadingsPages.jsx';
 import { useRead } from './useRead.js';
+import { appUrl } from '../../app/routes.js';
 import styles from '../priorities/Priorities.module.css';
 
 function duration(minutes) {
@@ -28,7 +29,7 @@ export function ReplayQueue() {
   const [revision, refresh] = useState(0);
   const { data, error } = useRead('/api/replays/6107-winter', revision);
   return <section className={styles.page}>
-    <header className={styles.introduction}><a href="/priorities">Return to live Priorities</a>
+    <header className={styles.introduction}><a href={appUrl('/priorities')}>Return to live Priorities</a>
       <h1>Historical issue replay</h1><p>Room 6107, February 2026 (Pittsburgh time)</p></header>
     {!data ? <StatePanel title={error ? 'Replay unavailable' : 'Loading replay'} role={error ? 'alert' : 'status'}
       description={error ? 'Check the local replay service and stored February report.' : 'Reading the stored February report.'}>

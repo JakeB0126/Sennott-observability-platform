@@ -1,4 +1,5 @@
 import { DetailDrawer, Fact, Severity } from './DetailDrawer.jsx';
+import { appUrl } from '../../app/routes.js';
 import { localDate, preciseStamp } from './pittsburghTime.js';
 import styles from './LiveIssues.module.css';
 
@@ -78,6 +79,6 @@ export function LiveIssueDetails({issue, status, listed, close, openExplore}) {
       <Fact label="Name">{issue.sensor_name || 'Unavailable'}</Fact>
       <Fact label="ID">{issue.sensor_id ?? 'Unavailable'}</Fact>
     </dl></section>
-    <a className={styles.explore} href={'/explore?'+params} onClick={openExplore}>Open room in Explore</a>
+    <a className={styles.explore} href={appUrl('/explore?'+params)} onClick={openExplore}>Open room in Explore</a>
   </DetailDrawer>;
 }

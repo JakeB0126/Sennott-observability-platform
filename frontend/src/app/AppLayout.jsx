@@ -1,4 +1,4 @@
-import { routes } from './routes.js';
+import { appUrl, routes } from './routes.js';
 import styles from './AppLayout.module.css';
 
 export function AppLayout({ children, path, onNavigate }) {
@@ -11,8 +11,8 @@ export function AppLayout({ children, path, onNavigate }) {
           <div><strong>Sennott</strong><span>Observability Platform</span></div>
         </div>
         <nav className={styles.navigation} aria-label="Main navigation">
-          <a href={routes.priorities} onClick={onNavigate} aria-current={path === "/" || path === routes.priorities ? "page" : undefined}>Priorities</a>
-          <a href={routes.explore} onClick={onNavigate} aria-current={path === routes.explore ? "page" : undefined}>Explore</a>
+          <a href={appUrl(routes.priorities)} onClick={onNavigate} aria-current={path === "/" || path === routes.priorities ? "page" : undefined}>Priorities</a>
+          <a href={appUrl(routes.explore)} onClick={onNavigate} aria-current={path === routes.explore ? "page" : undefined}>Explore</a>
         </nav>
         <span className={styles.operations}>BUILDING OPERATIONS</span>
       </header>

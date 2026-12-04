@@ -53,6 +53,16 @@ For an existing database, apply [the sensor metadata migration](database/migrati
 
 For an already configured **local** Compose database, build the frontend first, then run `docker compose --profile dashboard up -d --build dashboard` from the root. The optional static dashboard listens on 127.0.0.1:8080 and proxies only the allowlisted dashboard reads. The existing public API retains its key requirement. The local dashboard grants its loopback users read access.
 
+The public Caddy service serves the frontend at `/dashboard/`. Build its assets before starting or recreating Caddy:
+
+```sh
+npm --prefix frontend ci
+npm --prefix frontend run build -- --base=/dashboard/
+docker compose up -d --no-deps caddy
+```
+
+The dashboard provides public read-only access through `/dashboard/api/`; Caddy supplies the API key from `server/.env`. The key is not included in frontend files. Original API URLs still require `X-API-Key`. Live evaluation and historical replay retain their separate configuration requirements.
+
 See [Pass 1 data and verification](docs/pass-1.md), the [API contract](server/README.md), [project context](docs/project-context.md) and the [Figma playbook](design/Figma.md).
 
 ### Observability Platform Backend

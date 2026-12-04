@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react';
+import { appUrl } from '../../app/routes.js';
 import { Button } from '../../components/ui/Button.jsx';
 import { Table } from './ReadingsPages.jsx';
 import { instants, stamp, wallTime } from './pittsburghTime.js';
@@ -152,8 +153,8 @@ export function FloorReplay() {
   const bounds = data?.bounds_source?.replaceAll(' · ', ': ') ?? 'Limit source unavailable';
   return <section className={[page.page, selection && styles.withDrawer].filter(Boolean).join(' ')}>
     <header className={page.introduction}><h1>Historical Replay</h1><p>Sixth-floor episodes from the archive.</p>
-      <nav className={styles.links} aria-label="Replay navigation"><a href="/priorities">Return to live Priorities</a>
-        <a href="/priorities/replay/6107">February 6107 baseline</a></nav></header>
+      <nav className={styles.links} aria-label="Replay navigation"><a href={appUrl('/priorities')}>Return to live Priorities</a>
+        <a href={appUrl('/priorities/replay/6107')}>February 6107 baseline</a></nav></header>
     <RangeForm range={range} apply={setRange} cutoff={data?.through_time}/>
     {data ? <Results key={url} data={data} filters={filters} setFilters={next => {setFilters(next); select(null);}} bounds={bounds} selection={selection} open={open}/> : error ? <section role="alert"><h2>Replay unavailable</h2>
       <p>Check that the selected period is within the local replay archive and the service is available.</p>

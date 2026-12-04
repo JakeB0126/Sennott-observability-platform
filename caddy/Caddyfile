@@ -1,3 +1,34 @@
 cs1980capstonet13.swedencentral.cloudapp.azure.com {
-	reverse_proxy server:8000
+    redir /dashboard /dashboard/ 308
+
+    handle_path /dashboard/* {
+        @dashboard_read {
+            method GET
+            path_regexp ^/api/(priorities/live|floor/(latest|snapshot)|rooms/6[0-9]{3}/(history|estimates))$
+        }
+        handle @dashboard_read {
+            reverse_proxy server:8000 {
+                header_up X-API-Key {env.API_KEY}
+                header_down -Access-Control-Allow-Origin
+                header_down Cache-Control no-store
+            }
+        }
+        handle /api/* {
+            respond 404
+        }
+        handle /assets/* {
+            root * /srv
+            file_server
+        }
+        handle {
+            root * /srv
+            try_files {path} /index.html
+            header Cache-Control no-store
+            file_server
+        }
+    }
+
+    handle {
+        reverse_proxy server:8000
+    }
 }
