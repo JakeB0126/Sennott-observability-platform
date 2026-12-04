@@ -36,7 +36,8 @@ class EpisodeTests(unittest.TestCase):
 
 
 @unittest.skipUnless(os.environ.get('POSTGRES_DB','').startswith('sennott_step3_test')
-                     and os.environ.get('POSTGRES_HOST','').startswith('/'),'requires disposable local replay DB')
+                     and (os.environ.get('POSTGRES_HOST','').startswith('/')
+                          or os.getenv('SENNOTT_REPLAY_DEPLOYMENT_TEST')=='1'),'requires disposable replay DB')
 class ReplayDatabaseTests(unittest.TestCase):
     def setUp(self):
         from fastapi.testclient import TestClient
@@ -82,7 +83,7 @@ class ReplayDatabaseTests(unittest.TestCase):
             db.execute("INSERT INTO floor_replay.poll VALUES (2,%s,false,NULL),(3,%s,false,NULL)", (POLL_DAY,POLL_DAY + QUARTER))
             db.execute("INSERT INTO floor_replay.legacy_batch VALUES (%s,%s)", (POLL_DAY,minute(1)))
         with patch.object(job,'estimate',return_value=(70,None)):
-            asyncio.run(job.build(T+25*HOUR,False,None))
+            asyncio.run(job.build(T+25*HOUR,False,None,deployment=os.getenv('SENNOTT_REPLAY_DEPLOYMENT_TEST')=='1'))
         stack = ExitStack()
         self.addCleanup(stack.close)
         stack.enter_context(patch.object(main, 'API_KEY', 'step3-test'))

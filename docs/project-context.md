@@ -10,6 +10,8 @@ The [floor-wide rule policy and sensor inventory](floor-issue-policy.md) now fee
 
 The local [floor-wide Historical Replay](step-3-historical-replay.md) now applies the shared rules to period-eligible sensor histories, with separate coverage, unresolved mappings and a February 6107 fallback.
 
+Deployment support now includes `/dashboard/`, the replay reader in the API image, and the allowlisted replay routes. Live evaluation and replay require their respective environment flags, reviewed metadata, and prepared derived tables; the UI does not infer issues from missing observations. The deployment bootstrap accepts only assignments corroborated by the committed audited inventory and the existing database room. It preserves disputed assignments as unresolved. The reviewed retirement roster prevents replaced devices from appearing as current issues. Live bounds require Facilities approval; illustrative historical bounds retain their demo label.
+
 ## Purpose and user flow
 
 Help nontechnical Sennott building managers/operators decide what needs review, understand where and when it happened, inspect evidence, and choose a verification step.

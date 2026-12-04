@@ -1,0 +1,8 @@
+**
+!server/
+!server/requirements.txt
+!server/main.py
+!server/azure_readings.py
+!server/historical_replay.py
+!backend/
+!backend/floor_issue_policy.py

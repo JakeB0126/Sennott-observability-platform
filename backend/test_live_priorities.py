@@ -123,6 +123,25 @@ class LivePostgresTests(unittest.TestCase):
         self.assertEqual(result['issues'],[])
         self.assertIn('Disabled',result['bounds_status'])
 
+    def test_reviewed_retirement_excludes_device_without_deleting_its_history(self):
+        self.reading(1,self.at,80)
+        self.poll(1,self.at,False)
+        self.conn.execute('CREATE SCHEMA IF NOT EXISTS floor_replay')
+        self.conn.execute('''CREATE TABLE IF NOT EXISTS floor_replay.service
+            (sensor_id integer PRIMARY KEY,deployed_at timestamptz NOT NULL,
+             retired_at timestamptz,source text NOT NULL)''')
+        self.conn.execute("INSERT INTO floor_replay.service VALUES (1,%s,%s,'Reviewed test retirement')",
+                          (self.at-HOUR,self.at))
+        self.conn.commit()
+        def clean():
+            self.conn.execute('DELETE FROM floor_replay.service WHERE sensor_id=1')
+            self.conn.commit()
+        self.addCleanup(clean)
+        report=self.run_at(self.at)
+        self.assertEqual([s['sensor_id'] for s in report['retired_sensors']],[1])
+        self.assertFalse(any(i['sensor_id']==1 for i in report['issues']))
+        self.assertEqual(self.conn.execute('SELECT count(*) FROM platform_db.sensor_data WHERE sensor_id=1').fetchone()[0],1)
+
     def test_invalid_fresh_does_not_recover_bounds(self):
         self.reading(1,self.at,80);self.run_at(self.at)
         self.reading(1,self.at+QUARTER,None)

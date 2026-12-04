@@ -6,7 +6,7 @@ The shared React layout and earlier [historical analyses and migration evidence]
 
 ## Capstone handoff
 
-Start with the [verified three-view mentor walkthrough](docs/step-4-mentor-handoff.md) for the loopback preview, December replay examples and startup commands. Compose replay is unsupported.
+The [verified three-view mentor walkthrough](docs/step-4-mentor-handoff.md) records the original local preview and December replay examples. The API image now includes the historical replay reader and shared policy, and Caddy exposes its authenticated dashboard routes.
 
 - [Model and trial notes](docs/prediction-pilot.md): model inputs, verification, and the separate silent accuracy trial.
 - [Explore map and database integration](docs/pass-2.md): map scope, mappings, and local API checks.
@@ -62,6 +62,8 @@ docker compose up -d --no-deps caddy
 ```
 
 The dashboard provides public read-only access through `/dashboard/api/`; Caddy supplies the API key from `server/.env`. The key is not included in frontend files. Original API URLs still require `X-API-Key`. Live evaluation and historical replay retain their separate configuration requirements.
+
+Live Priorities requires reviewed sensor mapping metadata, migration 005, and `SENNOTT_LIVE_PRIORITIES=1` in `backend/.env`. Historical replay requires migration 006, a prepared index, and `SENNOTT_REPLAY_DEMO=1` in `server/.env`. The builder accepts `--deployment` to use the configured database's reviewed registry and service roster without the local-only research checkout. Live temperature bounds remain disabled unless an approved configuration is supplied; replay labels illustrative bounds as demo-only. Disputed mappings and missing historical poll evidence remain unresolved.
 
 Explore's **Export all data (CSV)** dialog requires the separate `EXPORT_PASSWORD` from private `server/.env`. It downloads the entire joined history for research, regardless of the selected room or dates. CSV generation retains the existing one-export-at-a-time limit.
 

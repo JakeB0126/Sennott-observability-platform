@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 from zoneinfo import ZoneInfo
+from psycopg import sql
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
@@ -35,7 +36,16 @@ def estimate(start, inputs, artifact=MODEL):
     return predict(artifact['pilot'], start.astimezone(PITTSBURGH), peers)
 
 
-async def replay(start, end, artifact=MODEL):
+async def local_query(statement, *values):
+    """Use the same JSON row contract with the configured database, without SSH."""
+    statement = sql.SQL(statement).format(*(sql.Literal(value) for value in values))
+    with connect() as conn:
+        return [row[0] for row in conn.execute(
+            sql.SQL('SELECT row_to_json(r) FROM ({}) r').format(statement))]
+
+
+async def replay(start, end, artifact=MODEL, *, source_query=None):
+    source_query = source_query or query
     if any(t.utcoffset()!=timedelta(0) or t.minute or t.second or t.microsecond for t in (start,end)):
         raise ValueError('Use whole UTC hours')
     if not start < end <= datetime.now(timezone.utc) or end-start > 31*24*HOUR:
@@ -43,9 +53,9 @@ async def replay(start, end, artifact=MODEL):
     model = artifact['pilot']
     assert artifact['room'] not in model['rooms'] and artifact['target'] not in model['peers']
     hours = {}
-    for row in await query(HOURLY,start,end,model['peers']):
+    for row in await source_query(HOURLY,start,end,model['peers']):
         hours.setdefault(datetime.fromisoformat(row['hour']),{})[row['name']] = row['value']
-    truth = {datetime.fromisoformat(r['hour']): r['value'] for r in await query(HOURLY,start,end,[artifact['target']])}
+    truth = {datetime.fromisoformat(r['hour']): r['value'] for r in await source_query(HOURLY,start,end,[artifact['target']])}
     rows, errors = [], []
     hour = start
     while hour < end:

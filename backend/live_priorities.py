@@ -152,12 +152,19 @@ def evaluate(conn, at, *, bounds=Bounds(), local_test=False, source='local_postg
             rows.sort(key=lambda r:r['timestamp'])
         previous = at.replace(minute=at.minute//15*15,second=0,microsecond=0)-QUARTER
         artifacts = models(strict=False)
-        checks, unresolved, excluded = [], [], []
+        checks, unresolved, excluded, retired = [], [], [], []
+        retired_ids = set()
+        if conn.execute("SELECT to_regclass('floor_replay.service')").fetchone()[0]:
+            retired_ids = {row[0] for row in conn.execute(
+                'SELECT sensor_id FROM floor_replay.service WHERE retired_at <= %s', (at,))}
         mode = 'replay' if local_test else 'live'  # pure demo limits only; no replay job/state
         for sensor in inventory:
             name, room, sid = sensor['govee_device_id'], sensor['room_number'], sensor['id']
             identity = dict(sensor_id=sid,sensor_name=name,room_id=room,
                             mapping_status=sensor['mapping_status'],mapping_confidence=sensor['mapping_confidence'])
+            if sid in retired_ids:
+                retired.append(identity)
+                continue
             if (room and str(room).startswith('5')) or name.upper().startswith(('F5_','F5-')):
                 excluded.append(identity)
                 continue
@@ -274,7 +281,7 @@ def evaluate(conn, at, *, bounds=Bounds(), local_test=False, source='local_postg
                     findings_gap(current,rule,previous)})
         issues.sort(key=lambda r:(r['severity']!='High',-datetime.fromisoformat(r['evidence_at']).timestamp(),r['room_id'],r['sensor_id'],r['issue']))
         report = dict(as_of=at.isoformat(),live_monitoring=True,test_settings=local_test,source=source,
-                      issues=issues,checks=checks,unresolved_mappings=unresolved,excluded_floor5=excluded,
+                      issues=issues,checks=checks,unresolved_mappings=unresolved,excluded_floor5=excluded,retired_sensors=retired,
                       bounds_status='LOCAL TEST SETTINGS — not Facilities approved' if local_test else
                         'Facilities-approved configuration' if not bounds.demo_only else 'Disabled pending Facilities approval of ranges and season dates')
         conn.execute('''INSERT INTO platform_db.live_priority_run VALUES (%s,%s,%s,%s)

@@ -31,7 +31,7 @@ bash backend/prediction/preview_demo.sh --floor
 
 If the temporary Python environment has expired, use Python 3.10+ to create `.venv`, install `backend/requirements.txt` and `server/requirements.txt`, and set `SENNOTT_PYTHON="$PWD/.venv/bin/python"`. The frontend needs Node 22.12+ and `npm --prefix frontend ci`. The launcher builds the UI, starts FastAPI on 18483 and Vite on 18484, and runs the Azure-read/local-write evaluator on its quarter-hour schedule. It creates a temporary server-side API key shared by FastAPI and Vite. Leave the launcher running during the demo. Ctrl-C stops its three processes. A stale evaluator is indicated in Priorities after 30 minutes.
 
-**Compose replay is unsupported for this handoff.** Its dashboard allowlist omits replay routes and its API image omits the replay reader and shared policy modules. Use the loopback launcher above.
+The original walkthrough used the loopback launcher above. Docker deployment now packages the replay reader and shared policy and allowlists the replay routes. A deployment still needs its reviewed mapping metadata, derived replay index, baseline report, and feature flags; the walkthrough's private poll captures are not supplied by a clean checkout.
 
 ## Rebuild only if the local index needs preparing
 

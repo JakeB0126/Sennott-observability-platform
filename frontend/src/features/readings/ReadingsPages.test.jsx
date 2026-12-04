@@ -8,6 +8,16 @@ import { instants } from './pittsburghTime.js';
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('offers historical replay even when live evaluation has not started', async () => {
+  window.history.replaceState({}, '', '/priorities');
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ok: true, json: async () => ({
+    live_monitoring: false, issues: [], replay_demo_enabled: true,
+  })}));
+  render(<App />);
+  expect(await screen.findByRole('link', {name: 'Open historical replay'})).toHaveAttribute('href', '/priorities/replay');
+  expect(screen.getByText('Live monitoring unavailable')).toBeInTheDocument();
+});
+
 it('shows an archive-only state after a service error and retry', async () => {
   window.history.replaceState({}, '', '/priorities');
   const fetch = vi.fn().mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({

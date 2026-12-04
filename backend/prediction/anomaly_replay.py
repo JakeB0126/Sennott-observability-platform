@@ -6,6 +6,7 @@ from pathlib import Path
 
 from psycopg.types.json import Jsonb
 from backend.prediction.winter_trial import MODEL, DIGEST, HOURLY, HOUR, connect, query
+from backend.prediction.replay import local_query
 
 RULE = json.loads(Path(__file__).with_name('anomaly-6107.json').read_text())
 START = datetime(2026, 2, 1, 5, tzinfo=timezone.utc)
@@ -62,7 +63,8 @@ def residual_replay(estimates, truth, threshold):
     return counts, episodes(samples,HOUR,2,'residual')
 
 
-async def run():
+async def run(*, source_query=None):
+    source_query = source_query or query
     if RULE['model_sha256'] != DIGEST or RULE['model_version'] != MODEL['version']:
         raise ValueError('Threshold and replay model differ')
     with connect() as db:
@@ -72,9 +74,9 @@ async def run():
     if len(estimates)!=(END-START)//HOUR:
         raise ValueError('Complete the 6107 February platform replay first, including unavailable hours')
     truth = {datetime.fromisoformat(r['hour'])+HOUR:r['value']
-             for r in await query(HOURLY,START,END,[MODEL['target']])}
+             for r in await source_query(HOURLY,START,END,[MODEL['target']])}
     counts, events = residual_replay(estimates,truth,RULE['threshold_f'])
-    buckets = await query("""SELECT d.timestamp,d.temperature FROM platform_db.sensor_data d
+    buckets = await source_query("""SELECT d.timestamp,d.temperature FROM platform_db.sensor_data d
         JOIN platform_db.sensor s ON s.id=d.sensor_id WHERE s.govee_device_id={}
         AND d.timestamp >= {} AND d.timestamp < {} AND mod(extract(epoch FROM d.timestamp),900)=0
         AND d.temperature BETWEEN -40 AND 185 ORDER BY d.timestamp""",MODEL['target'],START,END)

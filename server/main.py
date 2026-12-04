@@ -331,6 +331,7 @@ async def live_priorities(request: Request):
     """Read persisted episodes only. API access never drives detection or recovery."""
     now = datetime.now(timezone.utc)
     empty = {"as_of": now, "live_monitoring": False, "issues": [],
+             "replay_demo_enabled": os.getenv("SENNOTT_REPLAY_DEMO") == "1",
              "reason": "Floor-wide evaluator is disabled or has not completed a cycle."}
     exists = await read_rows(request, "SELECT to_regclass('platform_db.live_priority_run') AS relation")
     if not exists[0]["relation"]:

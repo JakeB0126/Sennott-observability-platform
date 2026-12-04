@@ -5,9 +5,10 @@ ENV PYTHONUNBUFFERED=1 \
 
 WORKDIR /app/server
 
-COPY requirements.txt ./
+COPY server/requirements.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY main.py azure_readings.py ./
+COPY server/main.py server/azure_readings.py server/historical_replay.py ./
+COPY backend/floor_issue_policy.py ./backend/
 
 CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

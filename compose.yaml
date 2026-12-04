@@ -36,7 +36,8 @@ services:
 
   server:
     build:
-      context: ./server
+      context: .
+      dockerfile: server/Dockerfile
     env_file:
       - ./database/.env
       - ./server/.env

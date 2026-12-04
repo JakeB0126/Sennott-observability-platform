@@ -92,7 +92,7 @@ export function IssueQueue({onNavigate, active = true}) {
     </section>
     {queue?.checks && <section className={styles.queue} aria-labelledby="coverage-heading">
       <h2 id="coverage-heading">Coverage and unsupported checks</h2>
-      <p>{queue.checks.length} mapped sixth-floor sensor histories evaluated, {queue.unresolved_mappings.length} unresolved mappings, {queue.excluded_floor5.length} floor-five histories excluded. Unsupported checks do not mean healthy conditions.</p>
+      <p>{queue.checks.length} mapped sixth-floor sensor histories evaluated, {queue.unresolved_mappings.length} unresolved mappings, {queue.excluded_floor5.length} floor-five histories excluded{queue.retired_sensors?.length ? ', '+queue.retired_sensors.length+' retired histories excluded' : ''}. Unsupported checks do not mean healthy conditions.</p>
       <details><summary>Inspect every mapped sensor and check</summary>
         <Table label="Rule coverage" columns={['Room / sensor','Mapping confidence','Reporting expectation','Connectivity evidence','Temperature bounds','Temperature deviation']}>
           {queue.checks.map(s => <tr key={s.sensor_id}><td>{s.room_id}<br />{s.sensor_name}</td><td>{s.mapping_confidence || 'Unknown'}<br />{s.mapping_status}</td><td>{s.expectation}<br />{s.reporting}</td><td>{s.connectivity}</td><td>{s.bounds}</td><td>{s.deviation}</td></tr>)}

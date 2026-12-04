@@ -5,7 +5,7 @@ cs1980capstonet13.swedencentral.cloudapp.azure.com {
         route {
             @dashboard_read {
                 method GET
-                path_regexp ^/(export|api/(priorities/live|floor/(latest|snapshot)|rooms/6[0-9]{3}/(history|estimates)))$
+                path_regexp ^/(export|api/(priorities/live|replays/(floor|6107-winter)|floor/(latest|snapshot)|rooms/6[0-9]{3}/(history|estimates)))$
             }
             handle @dashboard_read {
                 reverse_proxy server:8000 {

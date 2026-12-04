@@ -316,12 +316,14 @@ def import_batch_log(conn, path):
                         floor_replay.legacy_batch.completed_at,excluded.completed_at)""",(bucket,completed))
 
 
-async def build(end,azure,bounds_file,poll_inventories=(),data_repo=None,collector_log=None):
+async def build(end,azure,bounds_file,poll_inventories=(),data_repo=None,collector_log=None,*,deployment=False):
     if end.utcoffset()!=timedelta(0) or end.minute or end.second or end.microsecond or end>datetime.now(timezone.utc):
         raise ValueError('Use a completed UTC hour as the exclusive archive cutoff')
-    if not os.getenv('POSTGRES_HOST','').startswith('/'):
-        raise ValueError('Use a local PostgreSQL Unix socket for the replay index')
+    if not os.getenv('POSTGRES_HOST','').startswith('/') and not deployment:
+        raise ValueError('Use a local PostgreSQL Unix socket, or explicitly select --deployment')
     with connect() as conn:
+        conn.execute("SET LOCAL work_mem='4MB'")
+        conn.execute("SET LOCAL maintenance_work_mem='16MB'")
         conn.execute("SELECT pg_advisory_xact_lock(hashtext('floor_replay_build'))")
         conn.execute(MIGRATION.read_text())
         inventory=[s for s in sensors(conn) if not str(s['room_number'] or '').startswith('5')
@@ -344,7 +346,10 @@ if __name__=='__main__':
     parser.add_argument('--azure',action='store_true')
     parser.add_argument('--bounds-file')
     parser.add_argument('--poll-inventory',action='append',default=[],help='Previously captured PostgreSQL inventory JSON with local sensor IDs and dated polls')
-    parser.add_argument('--data-repo',type=Path,required=True,help='Local research checkout with reviewed room-series confirmations')
+    parser.add_argument('--data-repo',type=Path,help='Research checkout with reviewed room-series confirmations')
+    parser.add_argument('--deployment',action='store_true',help='Explicitly build derived replay tables in the configured deployment DB using its reviewed registry and service roster')
     parser.add_argument('--collector-log',type=Path,help='Matching local collector log in Pittsburgh time for legacy bucket-stamped poll snapshots')
     args=parser.parse_args()
-    asyncio.run(build(args.through,args.azure,args.bounds_file,args.poll_inventory,args.data_repo,args.collector_log))
+    if not args.data_repo and not args.deployment:
+        parser.error('--data-repo is required unless --deployment uses the prepared database registry')
+    asyncio.run(build(args.through,args.azure,args.bounds_file,args.poll_inventory,args.data_repo,args.collector_log,deployment=args.deployment))
