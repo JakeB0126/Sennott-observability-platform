@@ -2,7 +2,7 @@
 
 ## Purpose and entry criteria
 
-Read [project context](../docs/project-context.md) first. Design for Sennott operators reviewing current issues and exploring historical evidence. This is project Markdown linked from AGENTS.md, not an automatically discovered/installable skill.
+Read [dashboard integration](../docs/dashboard-integration.md) first. Design for Sennott operators reviewing current issues and exploring historical evidence. This is project Markdown linked from AGENTS.md, not an automatically discovered/installable skill.
 
 Figma file/node links are pending. Before future writes, verify the target file, access and available plugin capabilities; use the available design/component skills. No Figma mockups are created in this documentation task. The inspected HTML supplies historical visualization guidance; its generator/version must be reconciled before integration.
 

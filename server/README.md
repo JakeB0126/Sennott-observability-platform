@@ -128,7 +128,7 @@ polled sensors are considered. Each issue contains `room_id`, `sensor_id`,
 negative connectivity report can create an offline issue. A failed or
 indeterminate status check leaves connectivity unknown. Missing, incomplete
 and stale readings are availability issues. No temperature range is approved.
-Read [the verified inventory and scope](../docs/pass-1.md) for the map join keys.
+Read [the verified inventory and scope](https://github.com/JakeB0126/Sennott-observability-platform/blob/e4eafaa6ffdd8a59b8840871eb9d2ddb4ac70594/docs/pass-1.md#source-and-coverage) for the map join keys.
 
 Each sensor in latest and historical floor responses also includes
 `first_available` and `last_available` (UTC, nullable), the bounds of its
@@ -141,4 +141,4 @@ The Docker image includes the replay reader and shared policy. Enable `SENNOTT_R
 
 `GET /api/priorities/live` (API key required) reads the persisted floor-wide evaluator report. It never computes issues in the request handler. `issues` contains active episodes ordered High before Review, with stable episode IDs, room/sensor, opened/evidence/last-reading timestamps and supporting evidence. `checks`, `unresolved_mappings`, and `excluded_floor5` expose coverage separately. `evaluator_stale` warns after 30 minutes without a successful run; it does not clear issues. No run/migration returns `live_monitoring:false` with an explanation.
 
-The default scope is `live`. The explicitly labeled test view (`SENNOTT_PRIORITIES_TEST_VIEW=1`) requires a separate `sennott_step2_test*` database and reads only `local-test` episodes. See [implementation, limits, and reproduction](../docs/step-2-live-priorities.md). The frontend proxy allowlists this read route; no browser write route was added.
+The default scope is `live`. The explicitly labeled test view (`SENNOTT_PRIORITIES_TEST_VIEW=1`) requires a separate `sennott_step2_test*` database and reads only `local-test` episodes. See [implementation, limits, and reproduction](../docs/dashboard-integration.md#3-expand-evaluation-and-replay-across-the-floor). The frontend proxy allowlists this read route; no browser write route was added.

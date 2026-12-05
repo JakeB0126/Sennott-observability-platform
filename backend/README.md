@@ -70,8 +70,8 @@ ORDER BY d.timestamp DESC;
 ```
 
 For this Mac’s login jobs and persistent database location, see the
-[local collection handoff](../docs/pass-2.md#local-live-collection-and-room-directory).
+[local collection handoff](../docs/dashboard-integration.md#1-connect-the-building-data-to-the-dashboard).
 
 ## Opt-in live floor rules
 
-The indoor loop calls `live_priorities.after_ingestion` after every attempt, including failed collector attempts. It is a no-op unless `SENNOTT_LIVE_PRIORITIES=1`. Apply migration 005 first. Defaults keep bounds disabled pending Facilities approval. The optional standalone Azure reader does not require a collector poll or modify the remote collector. Episodes, coverage and frozen live predictions use separate tables; the 6107 trial and replay are untouched. See [Step 2 behavior and local verification](../docs/step-2-live-priorities.md).
+The indoor loop calls `live_priorities.after_ingestion` after every attempt, including failed collector attempts. It is a no-op unless `SENNOTT_LIVE_PRIORITIES=1`. Apply migration 005 first. Defaults keep bounds disabled pending Facilities approval. The optional standalone Azure reader does not require a collector poll or modify the remote collector. Episodes, coverage and frozen live predictions use separate tables; the 6107 trial and replay are untouched. See [Step 2 behavior and local verification](../docs/dashboard-integration.md#3-expand-evaluation-and-replay-across-the-floor).

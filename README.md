@@ -16,9 +16,9 @@ The dashboard helps building operators review temperature, humidity, and sensor 
 
 ## Documentation
 
-- [Prediction research, model export, and pilot results](docs/prediction-pilot.md)
-- [Database and mapping integration](docs/pass-1.md), [Explore map](docs/pass-2.md), and [Live Priorities](docs/step-2-live-priorities.md)
-- [Historical Replay](docs/step-3-historical-replay.md) and [original local mentor walkthrough](docs/step-4-mentor-handoff.md), with dated evidence and original verification steps
+- [Model development](docs/model-development.md): training data, clustering, ridge tuning, and sensor selection.
+- [Dashboard integration](docs/dashboard-integration.md): database and API, pilot models, and floor-wide issue rules.
+- [Hosted demo handoff](docs/hosted-demo-handoff.md): the walkthrough and the limits of the demo evidence.
 - [Analysis and source data repository](https://github.com/JakeB0126/building-observability-data)
 
 ## Repository layout
@@ -29,11 +29,12 @@ The dashboard helps building operators review temperature, humidity, and sensor 
 | `server/` | FastAPI and read-only Azure preview adapter |
 | `backend/` | Sensor collection, archive import, issue evaluation, and prediction jobs |
 | `database/` | PostgreSQL schema and migrations |
-| `docs/` | Development, verification, and handoff notes |
+| `docs/` | Model development, dashboard integration, and hosted demo reports |
+| `evidence/` | Preserved point-in-time verification data |
 
 ## Optional: run or verify locally
 
-Use local setup for development or reproduction, not to view the hosted demo. The repository does not bundle database state, private source exports, room-name overrides, or credentials. Reproducing the real-data local walkthrough requires authorized data, a prepared database, and the prerequisites in the [original local walkthrough](docs/step-4-mentor-handoff.md). A clean checkout can run the checks below without Azure.
+Use local setup for development or reproduction, not to view the hosted demo. The repository does not bundle database state, private source exports, room-name overrides, or credentials. Reproducing the real-data local walkthrough requires authorized data, a prepared database, and the prerequisites in the [handoff's local reproduction notes](docs/hosted-demo-handoff.md#optional-local-reproduction-for-maintainers). A clean checkout can run the checks below without Azure.
 
 ### Verify from a clean checkout
 
@@ -63,7 +64,7 @@ npm run dev
 
 Open the loopback URL printed by Vite. To inspect the compiled app with the same API connection, run `npm run preview` in the configured environment.
 
-For an existing database, apply [the sensor metadata migration](database/migrations/001_dashboard_sensor.sql) before running the updated API and collector. The [archive reconciliation command](docs/pass-1.md) applies it automatically to the local Pass 1 database.
+For an existing database, apply [the sensor metadata migration](database/migrations/001_dashboard_sensor.sql) before running the updated API and collector. The [archive reconciliation command](https://github.com/JakeB0126/Sennott-observability-platform/blob/e4eafaa6ffdd8a59b8840871eb9d2ddb4ac70594/docs/pass-1.md#reproduce-in-an-isolated-local-database) applies it automatically to the local Pass 1 database.
 
 For an already configured **local** Compose database, build the frontend first, then run `docker compose --profile dashboard up -d --build dashboard` from the root. The optional static dashboard listens on 127.0.0.1:8080 and proxies only the allowlisted dashboard reads. The existing public API retains its key requirement. The local dashboard grants its loopback users read access.
 
@@ -83,7 +84,7 @@ Live Priorities requires reviewed sensor mapping metadata, migration 005, and `S
 
 Explore's **Export all data (CSV)** dialog requires the separate `EXPORT_PASSWORD` from private `server/.env`. It downloads the entire joined history for research, regardless of the selected room or dates. CSV generation retains the existing one-export-at-a-time limit.
 
-See [Pass 1 data and verification](docs/pass-1.md), the [API contract](server/README.md), [project context](docs/project-context.md) and the [Figma playbook](design/Figma.md).
+See [Dashboard integration](docs/dashboard-integration.md), the [API contract](server/README.md) and the [Figma playbook](design/Figma.md).
 
 ### Backend configuration
 

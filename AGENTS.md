@@ -2,7 +2,7 @@
 
 ## Read first
 
-Read [README.md](README.md), [project context](docs/project-context.md), then [design/Figma.md](design/Figma.md). Keep product/data context in the canonical context document and this file a concise instruction index.
+Read [README.md](README.md), [dashboard integration](docs/dashboard-integration.md), then [design/Figma.md](design/Figma.md). Keep product/data context in the canonical context document and this file a concise instruction index.
 
 ## Boundaries
 
