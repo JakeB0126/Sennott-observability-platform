@@ -1,25 +1,39 @@
-# Sennott observability platform
+# Sennott Observability Platform
 
-Priorities reads persisted sixth-floor issues from the opt-in [live evaluator](docs/step-2-live-priorities.md). Without a completed evaluation it displays **Live monitoring unavailable**. Unsupported checks and unresolved mappings appear separately. Explore opens the [interactive sixth-floor map](docs/pass-2.md) in Latest mode. Select a room on the plan or in the searchable directory to inspect a sensor, or switch to Historical for a floor snapshot and room charts. Dates and times in the dashboard use Pittsburgh time. FastAPI returns UTC.
+[**Open the hosted dashboard on Azure**](https://cs1980capstonet13.swedencentral.cloudapp.azure.com/dashboard/)
 
-The shared React layout and earlier [historical analyses and migration evidence](frontend/src/data/explore/MIGRATION.md) remain in the repository. The production routes request same-origin API data. The earlier reports and fictional priorities are exercised separately in tests.
+The dashboard helps building operators review temperature, humidity, and sensor issues on the sixth floor of Sennott Square. **No local setup is needed to view the hosted demo.** The dashboard displays Pittsburgh time; the API uses UTC.
 
-## Capstone handoff
+## Walk through the demo
 
-The [verified three-view mentor walkthrough](docs/step-4-mentor-handoff.md) records the original local preview and December replay examples. The API image now includes the historical replay reader and shared policy, and Caddy exposes its authenticated dashboard routes.
+| View | What to look at |
+| --- | --- |
+| [Live Priorities](https://cs1980capstonet13.swedencentral.cloudapp.azure.com/dashboard/priorities) | Open an issue to see why it was flagged and what evidence is available. Expand **Coverage and unsupported checks** to see which checks could not run. Raw readings are in Explore. |
+| [Explore](https://cs1980capstonet13.swedencentral.cloudapp.azure.com/dashboard/explore) | Select room **6107** on the map or in the room directory. Check the latest stored temperature, humidity, and reading time, or open room history to inspect the original 15-minute readings. Gaps are left blank. |
+| [Historical Replay](https://cs1980capstonet13.swedencentral.cloudapp.azure.com/dashboard/priorities/replay) | Use the December 1–2, 2026 window to compare the **6127** demo temperature-limit example and the **6107** model-deviation example. These are archived examples, not current alerts. |
 
-- [Model and trial notes](docs/prediction-pilot.md): model inputs, verification, and the separate silent accuracy trial.
-- [Explore map and database integration](docs/pass-2.md): map scope, mappings, and local API checks.
+**How to read the results.** Live Priorities refreshes on the 15-minute collection cycle; model deviations use completed hourly comparisons. **Offline** requires a recent explicit collector status in the live view; **Not reporting** means an expected reading was missing or stale. A missing reading by itself is not proof that a device is offline. Floor-wide issue checks do not imply floor-wide prediction: the repository ships two retrospectively tested room-temperature models for **6105** (summer and winter) and **6107** (winter only). Illustrative replay limits are not approved live limits. Live temperature-limit checks require a Facilities-approved schedule.
+
+## Documentation
+
+- [Prediction research, model export, and pilot results](docs/prediction-pilot.md)
+- [Database and mapping integration](docs/pass-1.md), [Explore map](docs/pass-2.md), and [Live Priorities](docs/step-2-live-priorities.md)
+- [Historical Replay](docs/step-3-historical-replay.md) and [original local mentor walkthrough](docs/step-4-mentor-handoff.md), with dated evidence and original verification steps
+- [Analysis and source data repository](https://github.com/JakeB0126/building-observability-data)
+
+## Repository layout
 
 | Directory | What it contains |
 | --- | --- |
-| `frontend/` | React dashboard: issues-only Priorities and room readings in Explore |
+| `frontend/` | React dashboard: Priorities, Explore, and Historical Replay |
 | `server/` | FastAPI and read-only Azure preview adapter |
-| `backend/` | Sensor collection, archive import, and `prediction/` jobs |
-| `database/` | PostgreSQL schema and numbered migrations |
-| `docs/` | Handoff, verification, and reproduction notes |
+| `backend/` | Sensor collection, archive import, issue evaluation, and prediction jobs |
+| `database/` | PostgreSQL schema and migrations |
+| `docs/` | Development, verification, and handoff notes |
 
-The February replay is **local and historical**. Live hourly anomaly alerts and temperature-range alerts are off. Raw exports, database state, room-name overrides, and credentials are not included. A clean checkout can run the tests below without Azure; reproducing the historical demo requires authorized data and the prerequisites in the [replay guide](docs/step-2-replay.md).
+## Optional: run or verify locally
+
+Use local setup for development or reproduction, not to view the hosted demo. The repository does not bundle database state, private source exports, room-name overrides, or credentials. Reproducing the real-data local walkthrough requires authorized data, a prepared database, and the prerequisites in the [original local walkthrough](docs/step-4-mentor-handoff.md). A clean checkout can run the checks below without Azure.
 
 ### Verify from a clean checkout
 
@@ -37,7 +51,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-## Run the dashboard locally
+### Run the dashboard locally
 
 Use Node 22.12+ and a local FastAPI instance configured as described in the [server guide](server/README.md). Set the unprefixed `API_KEY` environment variable for the Vite process to the same value as the backend. The proxy defaults to `http://127.0.0.1:8000`. Set `SENNOTT_API_ORIGIN` server-side to override it. Keep keys out of frontend source, URLs and VITE-prefixed variables.
 
@@ -47,11 +61,13 @@ npm ci
 npm run dev
 ```
 
-Open the loopback URL printed by Vite. Tests, lint and build use `npm test`, `npm run lint` and `npm run build`. To inspect the compiled app with the same API connection, run `npm run preview` in the configured environment.
+Open the loopback URL printed by Vite. To inspect the compiled app with the same API connection, run `npm run preview` in the configured environment.
 
 For an existing database, apply [the sensor metadata migration](database/migrations/001_dashboard_sensor.sql) before running the updated API and collector. The [archive reconciliation command](docs/pass-1.md) applies it automatically to the local Pass 1 database.
 
 For an already configured **local** Compose database, build the frontend first, then run `docker compose --profile dashboard up -d --build dashboard` from the root. The optional static dashboard listens on 127.0.0.1:8080 and proxies only the allowlisted dashboard reads. The existing public API retains its key requirement. The local dashboard grants its loopback users read access.
+
+### Hosting and maintenance reference
 
 The public Caddy service serves the frontend at `/dashboard/`. Build its assets before starting or recreating Caddy:
 
@@ -69,7 +85,7 @@ Explore's **Export all data (CSV)** dialog requires the separate `EXPORT_PASSWOR
 
 See [Pass 1 data and verification](docs/pass-1.md), the [API contract](server/README.md), [project context](docs/project-context.md) and the [Figma playbook](design/Figma.md).
 
-### Observability Platform Backend
+### Backend configuration
 
 Collects indoor temperature and humidity from Govee sensors every 15 minutes
 and outdoor temperature, humidity, and shortwave radiation from Open-Meteo
